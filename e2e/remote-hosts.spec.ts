@@ -252,6 +252,108 @@ test.describe('remote hosts', () => {
     ).toBe(true)
   })
 
+  test('saves and reopens custom subscription intervals and can turn them off', async ({
+    page,
+  }) => {
+    let drawer = await editEntry(page, 'Remote Blocklist')
+    const savedInterval = async () =>
+      (await getMockState(page)).list.find((item) => item.id === 'remote-blocklist')
+        ?.refresh_interval
+
+    await chooseSelectOption(page, drawer, 'Auto Refresh', 'Custom')
+    await drawer.getByLabel('Interval', { exact: true }).fill('5')
+    await chooseSelectOption(page, drawer, 'Unit', 'days')
+    await drawer.getByRole('button', { name: 'OK', exact: true }).click()
+    await expect.poll(savedInterval).toBe(5 * 86400)
+    await expect(page.getByTestId('right-panel').getByText('5 days', { exact: true })).toBeVisible()
+
+    drawer = await editEntry(page, 'Remote Blocklist')
+    await expect(drawer.getByLabel('Auto Refresh', { exact: true })).toHaveValue('Custom')
+    await expect(drawer.getByLabel('Interval', { exact: true })).toHaveValue('5')
+    await expect(drawer.getByLabel('Unit', { exact: true })).toHaveValue('days')
+    await drawer.getByLabel('Interval', { exact: true }).fill('１５')
+    await drawer.getByRole('button', { name: 'OK', exact: true }).click()
+    await expect.poll(savedInterval).toBe(15 * 86400)
+
+    drawer = await editEntry(page, 'Remote Blocklist')
+    await expect(drawer.getByLabel('Interval', { exact: true })).toHaveValue('15')
+    await drawer.getByLabel('Interval', { exact: true }).fill('2')
+    await chooseSelectOption(page, drawer, 'Unit', 'hours')
+    await drawer.getByRole('button', { name: 'OK', exact: true }).click()
+    await expect.poll(savedInterval).toBe(2 * 3600)
+
+    drawer = await editEntry(page, 'Remote Blocklist')
+    await chooseSelectOption(page, drawer, 'Auto Refresh', 'Never')
+    await expect(drawer.getByLabel('Interval', { exact: true })).not.toBeVisible()
+    await drawer.getByRole('button', { name: 'OK', exact: true }).click()
+    await expect.poll(savedInterval).toBe(0)
+
+    drawer = await editEntry(page, 'Remote Blocklist')
+    await expect(drawer.getByLabel('Auto Refresh', { exact: true })).toHaveValue('Never')
+  })
+
+  test('rejects invalid custom intervals and saves an exact interval for a domain source', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 800, height: 480 })
+    const drawer = await startDomainEntry(page, 'Custom DNS interval')
+    await drawer.getByRole('textbox', { name: 'Domain list', exact: true }).fill('example.test')
+    await chooseSelectOption(page, drawer, 'Auto Refresh', 'Custom')
+    const amount = drawer.getByRole('textbox', { name: 'Interval', exact: true })
+    const savedInterval = async () =>
+      (await getMockState(page)).list.find((item) => item.title === 'Custom DNS interval')
+        ?.refresh_interval
+
+    await drawer.getByLabel('Hosts Title', { exact: true }).press('Enter')
+    await expect(amount).toBeFocused()
+    const error = drawer.getByRole('alert').filter({ hasText: /^Enter a whole number from 1 to / })
+    await expect(error).toBeInViewport()
+    expect(await savedInterval()).toBeUndefined()
+
+    for (const invalid of ['0', '-1', '1.5', '1e2', String(Number.MAX_SAFE_INTEGER)]) {
+      await amount.fill(invalid)
+      await amount.press('Enter')
+      await expect(amount).toHaveAttribute('aria-invalid', 'true')
+      await expect(error).toBeVisible()
+      await expect(amount).toHaveValue(invalid)
+      expect(await savedInterval()).toBeUndefined()
+    }
+
+    await amount.fill('90')
+    await amount.press('Enter')
+    await expect.poll(savedInterval).toBe(90 * 60)
+
+    const reopened = await editEntry(page, 'Custom DNS interval')
+    await expect(reopened.getByLabel('Interval', { exact: true })).toHaveValue('90')
+    await expect(reopened.getByLabel('Unit', { exact: true })).toHaveValue('minutes')
+    await reopened.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await expect(
+      page.getByTestId('right-panel').getByText('90 minutes', { exact: true }),
+    ).toBeVisible()
+  })
+
+  test('preserves an exact seconds interval when editing another field', async ({ page }) => {
+    let drawer = await editEntry(page, 'Remote Blocklist')
+    await chooseSelectOption(page, drawer, 'Auto Refresh', 'Custom')
+    await drawer.getByLabel('Interval', { exact: true }).fill('90')
+    await chooseSelectOption(page, drawer, 'Unit', 'seconds')
+    await drawer.getByRole('button', { name: 'OK', exact: true }).click()
+    await expect(drawer).not.toBeVisible()
+
+    drawer = await editEntry(page, 'Remote Blocklist')
+    await expect(drawer.getByLabel('Interval', { exact: true })).toHaveValue('90')
+    await expect(drawer.getByLabel('Unit', { exact: true })).toHaveValue('seconds')
+    await drawer.getByLabel('Hosts Title', { exact: true }).fill('Renamed subscription')
+    await drawer.getByRole('button', { name: 'OK', exact: true }).click()
+    await expect
+      .poll(async () => {
+        const state = await getMockState(page)
+        const remote = state.list.find((item) => item.title === 'Renamed subscription')
+        return remote?.refresh_interval
+      })
+      .toBe(90)
+  })
+
   test('keeps remote refresh metadata unchanged when refresh fails', async ({ page }) => {
     await clearMockCalls(page)
     await page.evaluate(() => {

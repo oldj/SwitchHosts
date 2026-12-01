@@ -41,7 +41,11 @@ import {
   showSuccessNotification,
 } from '@renderer/core/notify'
 import useOnBroadcast from '@renderer/core/useOnBroadcast'
-import { formatInterval } from '@renderer/utils/formatInterval'
+import {
+  formatInterval,
+  getRefreshIntervalUnit,
+  refreshIntervalUnits,
+} from '@renderer/utils/formatInterval'
 import lodash from 'lodash'
 import React, { useId, useMemo, useRef, useState } from 'react'
 import { BiEdit, BiError, BiTrash } from 'react-icons/bi'
@@ -50,6 +54,10 @@ import useHostsData from '../models/useHostsData'
 import useConfigs from '../models/useConfigs'
 import useI18n from '../models/useI18n'
 import styles from './EditHostsInfo.module.scss'
+
+const refreshPresets = [0, 60, 300, 900, 3600, 86400, 604800]
+type RefreshOption = number | 'custom'
+type CustomInterval = { amount: string; secondsPerUnit: number }
 
 const EditHostsInfo = () => {
   const { lang, i18n } = useI18n()
@@ -63,7 +71,11 @@ const EditHostsInfo = () => {
   const [savedDomains, setSavedDomains] = useState<string[]>([])
   const [savedRefreshTarget, setSavedRefreshTarget] = useState<string | null>(null)
   const [customCaExpanded, setCustomCaExpanded] = useState(false)
+  const [refreshOption, setRefreshOption] = useState<RefreshOption | null>(null)
+  const [customInterval, setCustomInterval] = useState<CustomInterval | null>(null)
+  const [validateInterval, setValidateInterval] = useState(false)
   const domainInputId = useId()
+  const intervalInputRef = useRef<HTMLInputElement>(null)
   const lineNumbersRef = useRef<HTMLDivElement>(null)
   const refreshRequestRef = useRef(0)
   const editorSessionRef = useRef(0)
@@ -74,6 +86,27 @@ const EditHostsInfo = () => {
   const domainLimitExceeded = parsedDomains.domains.length > MAX_DOMAINS
 
   const source = (hosts?.source as 'url' | 'domain') || 'url'
+  const savedInterval = hosts?.refresh_interval ?? 0
+  const storedInterval = Number.isInteger(savedInterval) && savedInterval > 0 ? savedInterval : 0
+  const initialRefreshOption = refreshPresets.includes(storedInterval) ? storedInterval : 'custom'
+  const selectedRefreshOption = refreshOption ?? initialRefreshOption
+  const storedUnit = getRefreshIntervalUnit(storedInterval).seconds
+  const intervalDraft =
+    customInterval ??
+    (initialRefreshOption === 'custom'
+      ? { amount: String(storedInterval / storedUnit), secondsPerUnit: storedUnit }
+      : { amount: '', secondsPerUnit: 60 })
+  const intervalDigits = intervalDraft.amount.replace(/[０-９]/g, (digit) =>
+    String(digit.charCodeAt(0) - '０'.charCodeAt(0)),
+  )
+  const intervalNumber = Number(intervalDigits) * intervalDraft.secondsPerUnit
+  const intervalValid =
+    /^\d+$/.test(intervalDigits) && Number.isSafeInteger(intervalNumber) && intervalNumber > 0
+  // An imported interval can be retained even if it falls outside the input range.
+  const editingCustomInterval =
+    selectedRefreshOption === 'custom' &&
+    (customInterval !== null || initialRefreshOption !== 'custom')
+  const selectedPreset = refreshOption !== null && refreshOption !== 'custom'
   const customCaPem = typeof hosts?.custom_ca_pem === 'string' ? hosts.custom_ca_pem : ''
   const ignoreCertificateErrors = hosts?.ignore_certificate_errors === true
   let customCaError: string | undefined
@@ -109,7 +142,7 @@ const EditHostsInfo = () => {
     domainErrors.push(i18n.trans('domain_limit_exceeded', [String(MAX_DOMAINS)]))
   }
 
-  const resetDomainEditor = (item?: IHostsListObject) => {
+  const resetEditor = (item?: IHostsListObject) => {
     const domains = getDomainList(item)
     editorSessionRef.current += 1
     domainDraftInitializedRef.current = item?.source === 'domain'
@@ -120,6 +153,9 @@ const EditHostsInfo = () => {
     setSavedDomainsValid(!!item && getRefreshTarget(item) !== null)
     setSavedRefreshTarget(item ? getRefreshTarget(item) : null)
     setCustomCaExpanded(false)
+    setRefreshOption(null)
+    setCustomInterval(null)
+    setValidateInterval(false)
     setValidateDomains(false)
     refreshRequestRef.current += 1
     setIsRefreshing(false)
@@ -180,9 +216,20 @@ const EditHostsInfo = () => {
 
   const onSave = async (session: number) => {
     const data: Omit<IHostsListObject, 'id'> & { id?: string } = { ...hosts }
-    // Persist the displayed default too, so a queued edit cannot leave the
-    // latest node's source discriminator paired with this form's old URL.
     if (data.type === 'remote') {
+      if (editingCustomInterval) {
+        if (!intervalValid) {
+          setValidateInterval(true)
+          intervalInputRef.current?.focus()
+          return
+        }
+        data.refresh_interval = intervalNumber
+      } else if (selectedPreset) {
+        data.refresh_interval = refreshOption
+      }
+
+      // Persist the displayed default too, so a queued edit cannot leave the
+      // latest node's source discriminator paired with this form's old URL.
       data.source = data.source || 'url'
       if (data.source === 'url') {
         if (!ignoreCertificateErrors && customCaError) {
@@ -246,6 +293,7 @@ const EditHostsInfo = () => {
         'include',
         'folder_mode',
       ])
+      if (!editingCustomInterval && !selectedPreset) delete fields.refresh_interval
       let edited: IHostsListObject | undefined
       let refresh = false
       await setList((list) => {
@@ -320,14 +368,14 @@ const EditHostsInfo = () => {
   }
 
   useOnBroadcast(events.edit_hosts_info, (hosts?: IHostsListObject) => {
-    resetDomainEditor(hosts)
+    resetEditor(hosts)
     setHosts(hosts || null)
     setIsAdd(!hosts)
     setIsShow(true)
   })
 
   useOnBroadcast(events.add_new, () => {
-    resetDomainEditor()
+    resetEditor()
     setHosts(null)
     setIsAdd(true)
     setIsShow(true)
@@ -522,17 +570,68 @@ const EditHostsInfo = () => {
 
         <Box className={styles.ln}>
           <Text mb="8px">{lang.auto_refresh}</Text>
-          <Select
+          <Select<RefreshOption>
             aria-label={lang.auto_refresh}
-            value={(hosts?.refresh_interval || 0).toString()}
-            onChange={(v) => onUpdate({ refresh_interval: parseInt(v || '0') || 0 })}
-            data={[0, 60, 60 * 5, 60 * 15, 60 * 60, 60 * 60 * 24, 60 * 60 * 24 * 7].map((s) => ({
-              value: s.toString(),
-              label: formatInterval(s, lang),
-            }))}
+            value={selectedRefreshOption}
+            onChange={(option) => {
+              setRefreshOption(option)
+              setValidateInterval(false)
+            }}
+            data={[
+              ...refreshPresets.map((seconds) => ({
+                value: seconds,
+                label: formatInterval(seconds, lang),
+              })),
+              { value: 'custom', label: lang.refresh_interval_custom },
+            ]}
             maw={160}
             allowDeselect={false}
           />
+          {selectedRefreshOption === 'custom' && (
+            <Box mt="xs">
+              <SimpleGrid cols={2} spacing="xs">
+                <TextInput
+                  ref={intervalInputRef}
+                  label={lang.refresh_interval_amount}
+                  inputMode="numeric"
+                  value={intervalDraft.amount}
+                  onChange={(e) =>
+                    setCustomInterval({ ...intervalDraft, amount: e.currentTarget.value })
+                  }
+                  onKeyDown={(e) =>
+                    e.key === 'Enter' &&
+                    !e.nativeEvent.isComposing &&
+                    e.keyCode !== 229 &&
+                    saveFromUI()
+                  }
+                  error={
+                    validateInterval &&
+                    !intervalValid &&
+                    i18n.trans('refresh_interval_invalid', [
+                      String(Math.floor(Number.MAX_SAFE_INTEGER / intervalDraft.secondsPerUnit)),
+                    ])
+                  }
+                  errorProps={{ role: 'alert' }}
+                />
+                <Select<number>
+                  label={lang.refresh_interval_unit}
+                  value={intervalDraft.secondsPerUnit}
+                  data={[...refreshIntervalUnits]
+                    .reverse()
+                    .map((unit) => ({ value: unit.seconds, label: lang[unit.plural] }))}
+                  onChange={(secondsPerUnit) => {
+                    if (secondsPerUnit !== null) {
+                      setCustomInterval({ ...intervalDraft, secondsPerUnit })
+                    }
+                  }}
+                  allowDeselect={false}
+                />
+              </SimpleGrid>
+              <Text c="dimmed" size="xs" mt="4px">
+                {lang.refresh_interval_hint}
+              </Text>
+            </Box>
+          )}
           {isAdd ? null : (
             <Box className={styles.refresh_info} mt="8px">
               <span>
