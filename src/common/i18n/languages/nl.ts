@@ -296,6 +296,12 @@ export default {
   read_only: 'Alleen-lezen',
   redo: 'Opnieuw',
   refresh: 'Vernieuwen',
+  refresh_interval_amount: 'Interval',
+  refresh_interval_custom: 'Aangepast',
+  refresh_interval_hint:
+    'Wanneer SwitchHosts actief is, controleert het ongeveer elke minuut of vernieuwing nodig is.',
+  refresh_interval_invalid: 'Voer een geheel getal tussen 1 en {0} in.',
+  refresh_interval_unit: 'Eenheid',
   refresh_remote_hosts_on_startup: 'Externe hosts vernieuwen bij starten',
   refresh_remote_hosts_on_startup_desc:
     'Als dit is ingeschakeld, worden alle externe hosts-items bij elke start automatisch vernieuwd.',
@@ -315,6 +321,8 @@ export default {
   rules: 'Regels',
   save_success: 'Opgeslagen',
   search: 'Zoeken',
+  second: 'seconde',
+  seconds: 'seconden',
   select_all: 'Alles selecteren',
   selected: 'Geselecteerd',
   settings: 'Instellingen',

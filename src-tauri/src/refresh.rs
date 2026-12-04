@@ -2101,6 +2101,45 @@ mod tests {
     }
 
     #[test]
+    fn saved_custom_intervals_become_due_at_the_elapsed_threshold() {
+        let fixture = Fixture::new();
+        let last_attempt_ms = 10_000_i64;
+        let interval_sec = 15 * 24 * 60 * 60;
+        let due_ms = last_attempt_ms + interval_sec * 1_000;
+        let root = vec![
+            json!({
+                "id": "subscription", "type": "remote", "url": "https://example.test/hosts",
+                "refresh_interval": interval_sec, "last_refresh_ms": last_attempt_ms,
+            }),
+            json!({
+                "id": "file", "type": "remote", "url": "file:///test.hosts",
+                "refresh_interval": interval_sec, "last_refresh_ms": last_attempt_ms,
+            }),
+            json!({
+                "id": "dns", "type": "remote", "source": "domain", "domains": ["example.test"],
+                "refresh_interval": interval_sec, "last_refresh_ms": last_attempt_ms - 1_000,
+                "last_attempt_ms": last_attempt_ms,
+            }),
+        ];
+        Manifest {
+            root,
+            ..Default::default()
+        }
+        .save(&fixture.0.paths)
+        .unwrap();
+
+        let stored = fixture.0.read_manifest().unwrap();
+        for node in &stored.root {
+            assert_eq!(node["refresh_interval"], interval_sec);
+        }
+        assert!(collect_due_remote_ids(&stored.root, due_ms - 1).is_empty());
+        assert_eq!(
+            collect_due_remote_ids(&stored.root, due_ms),
+            ["subscription", "file", "dns"],
+        );
+    }
+
+    #[test]
     fn collect_due_ids_domain_source_rules() {
         // source=domain 且 url 非空 → 即使没有 http(s):// 前缀也算 due
         let due = collect_due_remote_ids(&tree(), 1_000_000);

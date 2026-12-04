@@ -293,6 +293,12 @@ export default {
   read_only: 'Только чтение',
   redo: 'Повторить',
   refresh: 'Обновить',
+  refresh_interval_amount: 'Интервал',
+  refresh_interval_custom: 'Свой',
+  refresh_interval_hint:
+    'Во время работы SwitchHosts проверяет примерно раз в минуту, пора ли обновить записи.',
+  refresh_interval_invalid: 'Введите целое число от 1 до {0}.',
+  refresh_interval_unit: 'Единица времени',
   refresh_remote_hosts_on_startup: 'Обновлять удалённые hosts при запуске',
   refresh_remote_hosts_on_startup_desc:
     'При включении все удалённые записи hosts автоматически обновляются при каждом запуске.',
@@ -312,6 +318,8 @@ export default {
   rules: 'Правила',
   save_success: 'Сохранено',
   search: 'Поиск',
+  second: 'секунда',
+  seconds: 'секунд',
   select_all: 'Выбрать всё',
   selected: 'Выбрано',
   settings: 'Настройки',

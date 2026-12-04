@@ -297,6 +297,12 @@ export default {
   read_only: 'Salt okunur',
   redo: 'Yinele',
   refresh: 'Yenile',
+  refresh_interval_amount: 'Aralık',
+  refresh_interval_custom: 'Özel',
+  refresh_interval_hint:
+    'SwitchHosts çalışırken yaklaşık dakikada bir yenileme zamanının gelip gelmediğini kontrol eder.',
+  refresh_interval_invalid: '1 ile {0} arasında bir tam sayı girin.',
+  refresh_interval_unit: 'Birim',
   refresh_remote_hosts_on_startup: 'Başlangıçta uzak hosts yenile',
   refresh_remote_hosts_on_startup_desc:
     'Etkinleştirildiğinde her başlangıçta tüm uzak hosts girdileri otomatik olarak yenilenir.',
@@ -317,6 +323,8 @@ export default {
   rules: 'Kurallar',
   save_success: 'Kaydedildi',
   search: 'Ara',
+  second: 'saniye',
+  seconds: 'saniye',
   select_all: 'Hepsini seç',
   selected: 'Seçildi',
   settings: 'Ayarlar',
