@@ -9,7 +9,7 @@ test('shows all languages and saves each newly supported language', async ({ pag
   await languageSelect.click()
 
   const options = page.getByRole('option')
-  await expect(options).toHaveCount(16)
+  await expect(options).toHaveCount(17)
   for (const option of await options.all()) {
     await expect(option).toBeInViewport({ ratio: 1 })
   }

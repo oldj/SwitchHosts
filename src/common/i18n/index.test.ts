@@ -3,7 +3,7 @@ import { I18N, languages } from './index'
 import en from './languages/en'
 import type { LanguageKey } from '@common/types'
 
-const addedLocales = ['es', 'it', 'nl', 'pt', 'vi', 'ru', 'th'] as const
+const addedLocales = ['es', 'it', 'nl', 'pt', 'vi', 'ru', 'th', 'ar'] as const
 const placeholders = (value: string) => (value.match(/\{[^{}]+\}/g) ?? []).sort()
 
 describe.each([...new Set(Object.values(languages))])('$_key dictionary', (dictionary) => {

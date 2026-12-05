@@ -17,6 +17,7 @@ export const languageOptions = [
   { value: 'ko', label: '한국어' },
   { value: 'zh', label: '简体中文' },
   { value: 'zh_hant', label: '繁體中文' },
+  { value: 'ar', label: 'العربية' },
 ] as const satisfies ReadonlyArray<{ value: LocaleName; label: string }>
 
 type LanguageOptionValue = (typeof languageOptions)[number]['value']

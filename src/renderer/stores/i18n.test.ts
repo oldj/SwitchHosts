@@ -15,6 +15,7 @@ describe('system language detection for added locales', () => {
     ['vi-VN', 'vi'],
     ['ru-RU', 'ru'],
     ['th-TH', 'th'],
+    ['ar-SA', 'ar'],
   ])('resolves %s to %s', (systemLocale, expectedLocale) => {
     vi.stubGlobal('navigator', { language: systemLocale })
     expect(resolveSystemLocale()).toBe(expectedLocale)
