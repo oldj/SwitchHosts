@@ -14,16 +14,18 @@
   &::before {
     content: '';
     position: absolute;
-    inset: 0 auto 0 0;
+    inset-block: 0;
+    inset-inline-start: 0;
     width: 3px;
-    border-radius: var(--swh-border-radius) 0 0 var(--swh-border-radius);
+    border-start-start-radius: var(--swh-border-radius);
+    border-end-start-radius: var(--swh-border-radius);
     background: var(--swh-hosts-selected-indicator);
     pointer-events: none;
   }
 }
 
 .icon {
-  margin-right: 0.5em;
+  margin-inline-end: 0.5em;
   display: inline-block;
   vertical-align: middle;
 }

@@ -18,7 +18,7 @@ $swh-btn-height: 0.9em;
 .handler {
   position: absolute;
   //right: unset;
-  right: $swh-btn-width - $swh-btn-height;
+  inset-inline-end: $swh-btn-width - $swh-btn-height;
   width: $swh-btn-height;
   height: $swh-btn-height;
   border-radius: math.div($swh-btn-height, 2);
@@ -34,7 +34,7 @@ $swh-btn-height: 0.9em;
   }
 
   .handler {
-    right: 0;
+    inset-inline-end: 0;
     background: var(--swh-switch-button-main-color-on);
     border: 1px solid var(--swh-switch-button-bg-color-on);
   }

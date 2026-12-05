@@ -24,7 +24,7 @@
   color: var(--swh-font-color-weak);
 
   span {
-    margin-right: 8px;
+    margin-inline-end: 8px;
   }
 }
 
@@ -58,7 +58,7 @@
 .line_numbers {
   flex: 0 0 36px;
   padding-inline: 0 8px;
-  text-align: right;
+  text-align: end;
   overflow: hidden;
   color: var(--swh-font-color-weak);
   background: var(--mantine-color-default-hover);

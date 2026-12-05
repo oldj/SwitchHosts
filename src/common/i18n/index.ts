@@ -20,6 +20,7 @@ import pt from './languages/pt'
 import vi from './languages/vi'
 import ru from './languages/ru'
 import th from './languages/th'
+import ar from './languages/ar'
 import { LanguageDict, LanguageKey } from '@common/types'
 
 export const languages = {
@@ -42,6 +43,7 @@ export const languages = {
   vi,
   ru,
   th,
+  ar,
 }
 
 export type LocaleName = keyof typeof languages

@@ -21,9 +21,11 @@
   &::before {
     content: '';
     position: absolute;
-    inset: 0 auto 0 0;
+    inset-block: 0;
+    inset-inline-start: 0;
     width: 3px;
-    border-radius: var(--swh-border-radius) 0 0 var(--swh-border-radius);
+    border-start-start-radius: var(--swh-border-radius);
+    border-end-start-radius: var(--swh-border-radius);
     background: var(--swh-hosts-selected-indicator);
     pointer-events: none;
   }
@@ -57,13 +59,13 @@
   align-items: center;
 
   span.icon {
-    margin-right: 8px;
+    margin-inline-end: 8px;
   }
 }
 
 .items_count {
   background: var(--swh-tree-selected-bg);
-  margin-left: 0.5em;
+  margin-inline-start: 0.5em;
   padding: 2px 0.5em;
   border-radius: var(--swh-border-radius);
   font-size: 12px;

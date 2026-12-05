@@ -17,12 +17,15 @@ import '@mantine/core/styles.css'
 import { Notifications } from '@mantine/notifications'
 import '@mantine/notifications/styles.css'
 import PageWrapper from '@renderer/common/PageWrapper'
+import useI18n from '@renderer/models/useI18n'
 import useConfigs from '@renderer/models/useConfigs'
 import useResolvedTheme from '@renderer/models/useResolvedTheme'
 import IndexPage from '@renderer/pages'
 import FindPage from '@renderer/pages/find'
 import TrayPage from '@renderer/pages/tray'
+import { applyDocumentLocale } from '@renderer/utils/documentLocale'
 import { overlayWindowDragging } from '@renderer/utils/overlayWindowDragging'
+import { useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createHashRouter, RouterProvider } from 'react-router'
 import './styles/global.scss'
@@ -114,6 +117,9 @@ if (container == null) throw new Error('container is null')
 const AppRoot = () => {
   const { configs } = useConfigs()
   const resolvedTheme = useResolvedTheme(configs?.theme)
+  const { locale } = useI18n()
+
+  useEffect(() => applyDocumentLocale(locale), [locale])
 
   return (
     <MantineProvider theme={theme} forceColorScheme={resolvedTheme}>

@@ -38,14 +38,14 @@
   .folder_arrow {
     transform: rotate(90deg);
     margin-top: 1px;
-    margin-left: -10px;
+    margin-inline-start: -10px;
   }
 }
 
 .folder_arrow {
   position: absolute;
   margin-top: 1px;
-  margin-left: -10px;
+  margin-inline-start: -10px;
   cursor: pointer;
   transition: 0.3s;
   font-size: 8px;
@@ -53,7 +53,7 @@
 
 .icon {
   flex: 0 0 auto;
-  margin-right: 0.5em;
+  margin-inline-end: 0.5em;
   display: flex;
   align-items: center;
   justify-content: center;

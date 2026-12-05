@@ -235,7 +235,7 @@ const Node = (props: INodeProps) => {
           onSelect(data.id, multipleType)
         }}
         style={{
-          paddingLeft: level * (indentPx || 20) + 4,
+          paddingInlineStart: level * (indentPx || 20) + 4,
         }}
       >
         <div
