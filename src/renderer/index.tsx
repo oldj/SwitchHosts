@@ -23,7 +23,7 @@ import useResolvedTheme from '@renderer/models/useResolvedTheme'
 import IndexPage from '@renderer/pages'
 import FindPage from '@renderer/pages/find'
 import TrayPage from '@renderer/pages/tray'
-import { applyDocumentLocale } from '@renderer/utils/documentLocale'
+import { applyDocumentLocale, isLtrOnlyRoute } from '@renderer/utils/documentLocale'
 import { overlayWindowDragging } from '@renderer/utils/overlayWindowDragging'
 import { useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -118,8 +118,9 @@ const AppRoot = () => {
   const { configs } = useConfigs()
   const resolvedTheme = useResolvedTheme(configs?.theme)
   const { locale } = useI18n()
+  const ltrOnly = isLtrOnlyRoute(window.location.hash)
 
-  useEffect(() => applyDocumentLocale(locale), [locale])
+  useEffect(() => applyDocumentLocale(locale, document, { ltrOnly }), [locale, ltrOnly])
 
   return (
     <MantineProvider theme={theme} forceColorScheme={resolvedTheme}>

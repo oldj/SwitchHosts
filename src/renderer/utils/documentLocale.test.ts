@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyDocumentLocale } from './documentLocale'
+import { applyDocumentLocale, isLtrOnlyRoute } from './documentLocale'
 
 const fakeDocument = () => {
   const documentElement = { lang: '', dir: '' }
@@ -23,5 +23,21 @@ describe('applyDocumentLocale', () => {
     applyDocumentLocale('zh_hant', doc)
     expect(documentElement.lang).toBe('zh-Hant')
     expect(documentElement.dir).toBe('ltr')
+  })
+
+  it('keeps left-to-right direction when the window is not mirrored yet', () => {
+    const { doc, documentElement } = fakeDocument()
+    applyDocumentLocale('ar', doc, { ltrOnly: true })
+    expect(documentElement.lang).toBe('ar')
+    expect(documentElement.dir).toBe('ltr')
+  })
+
+  it('keeps only the find window route LTR', () => {
+    expect(isLtrOnlyRoute('#/find')).toBe(true)
+    expect(isLtrOnlyRoute('#/find?q=1')).toBe(true)
+    expect(isLtrOnlyRoute('#/')).toBe(false)
+    expect(isLtrOnlyRoute('')).toBe(false)
+    expect(isLtrOnlyRoute('#/tray')).toBe(false)
+    expect(isLtrOnlyRoute('#/find-more')).toBe(false)
   })
 })
