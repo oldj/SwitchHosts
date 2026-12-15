@@ -78,7 +78,7 @@ const CommandsHistory = (props: Props) => {
                     <strong>stdout:</strong>
                   </Box>
                   <Box>
-                    <pre>{item.stdout}</pre>
+                    <pre dir="ltr">{item.stdout}</pre>
                   </Box>
                 </>
               ) : null}
@@ -88,7 +88,7 @@ const CommandsHistory = (props: Props) => {
                     <strong>stderr:</strong>
                   </Box>
                   <Box>
-                    <pre>{item.stderr}</pre>
+                    <pre dir="ltr">{item.stderr}</pre>
                   </Box>
                 </>
               ) : null}

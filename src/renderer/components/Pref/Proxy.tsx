@@ -64,6 +64,7 @@ const General = (props: IProps) => {
         <Group gap="8px">
           <Box w={labelWidth}>{lang.host}</Box>
           <TextInput
+            dir="ltr"
             aria-label={lang.host}
             style={{ width: '200px' }}
             disabled={!isUse}
@@ -80,6 +81,7 @@ const General = (props: IProps) => {
         <Group gap="8px">
           <Box w={labelWidth}>{lang.port}</Box>
           <TextInput
+            dir="ltr"
             aria-label={lang.port}
             style={{ width: '80px' }}
             disabled={!isUse}

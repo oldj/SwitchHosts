@@ -9,7 +9,7 @@ test('shows all languages and saves each newly supported language', async ({ pag
   await languageSelect.click()
 
   const options = page.getByRole('option')
-  await expect(options).toHaveCount(16)
+  await expect(options).toHaveCount(17)
   for (const option of await options.all()) {
     await expect(option).toBeInViewport({ ratio: 1 })
   }
@@ -22,10 +22,12 @@ test('shows all languages and saves each newly supported language', async ({ pag
     ['vi', 'Tiếng Việt', 'Chung'],
     ['ru', 'Русский', 'Общие'],
     ['th', 'ไทย', 'ทั่วไป'],
+    ['ar', 'العربية', 'عام'],
   ]) {
     await page.getByRole('option', { name, exact: true }).click()
     await expect(languageSelect).toHaveValue(name)
     await expect(preferences.getByRole('tab', { name: general, exact: true })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr')
     await expect.poll(async () => (await getMockState(page)).configs).toMatchObject({ locale })
     await languageSelect.click()
     await expect(page.getByRole('option', { name, exact: true })).toHaveAttribute(
@@ -36,4 +38,5 @@ test('shows all languages and saves each newly supported language', async ({ pag
 
   await page.getByRole('option', { name: 'English', exact: true }).click()
   await expect(preferences.getByRole('tab', { name: 'General', exact: true })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
 })

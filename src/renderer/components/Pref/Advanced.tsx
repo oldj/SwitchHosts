@@ -192,6 +192,7 @@ const Advanced = (props: IProps) => {
           />
           {data.dns_provider === 'custom' ? (
             <TextInput
+              dir="ltr"
               w="100%"
               label={lang.dns_custom_url}
               description={lang.dns_custom_url_desc}

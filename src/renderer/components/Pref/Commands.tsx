@@ -30,6 +30,7 @@ const Commands = (props: IProps) => {
         <Box>{lang.commands_title}</Box>
         <DescriptionText mb="12px">{lang.commands_help}</DescriptionText>
         <Textarea
+          dir="ltr"
           rows={6}
           placeholder={'# echo "ok!"'}
           value={data.cmd_after_hosts_apply}

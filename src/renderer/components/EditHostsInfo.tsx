@@ -380,6 +380,7 @@ const EditHostsInfo = () => {
                 </Text>
               </Group>
               <div
+                dir="ltr"
                 className={styles.domain_editor}
                 data-invalid={domainErrors.length > 0 || undefined}
               >
@@ -459,6 +460,7 @@ const EditHostsInfo = () => {
             <>
               <Text mb="8px">URL</Text>
               <TextInput
+                dir="ltr"
                 aria-label="URL"
                 value={hosts?.url || ''}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -500,6 +502,7 @@ const EditHostsInfo = () => {
                       }
                     />
                     <Textarea
+                      dir="ltr"
                       aria-label={lang.custom_ca}
                       label={lang.custom_ca}
                       description={lang.custom_ca_hint}

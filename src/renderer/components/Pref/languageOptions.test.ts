@@ -40,6 +40,7 @@ describe('language preference options', () => {
       'ko',
       'zh',
       'zh_hant',
+      'ar',
     ])
     expect(new Set(languageOptions.map(({ value }) => languages[value]))).toEqual(
       new Set(Object.values(languages)),

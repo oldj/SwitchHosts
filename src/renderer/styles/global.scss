@@ -58,3 +58,15 @@ body.tray-page,
 body.tray-page #root {
   background: transparent;
 }
+
+// Arabic: use good system Arabic fonts first (no font download). Keep letter-spacing
+// at 0, because letter-spacing breaks Arabic joining.
+:root:lang(ar) {
+  --mantine-font-family: 'Geeza Pro', Tahoma, 'Segoe UI', 'Noto Sans Arabic', system-ui, sans-serif;
+}
+
+html:lang(ar) body,
+html:lang(ar) #root {
+  font-family: 'Geeza Pro', Tahoma, 'Segoe UI', 'Noto Sans Arabic', system-ui, sans-serif;
+  letter-spacing: 0;
+}

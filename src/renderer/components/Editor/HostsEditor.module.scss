@@ -2,6 +2,8 @@
 
 .root {
   @include common.code;
+  // Hosts content is always LTR, even in right-to-left UI languages.
+  direction: ltr;
   width: 100%;
   height: 100%;
 }
@@ -118,7 +120,6 @@
     }
   }
 }
-
 
 .load_error {
   position: absolute;

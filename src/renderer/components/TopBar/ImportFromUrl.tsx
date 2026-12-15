@@ -88,6 +88,7 @@ const ImportFromUrl = (props: Props) => {
         <div style={{ padding: 'var(--mantine-spacing-md)', paddingTop: 0, paddingBottom: 24 }}>
           <div className={styles.label}>{lang.import_from_url}</div>
           <TextInput
+            dir="ltr"
             ref={iptRef}
             value={url}
             disabled={loading}
