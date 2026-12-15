@@ -307,6 +307,12 @@ const lang: LanguageDict = {
   read_only: 'Lecture seule',
   redo: 'Rétablir',
   refresh: 'Rafraîchir',
+  refresh_interval_amount: 'Intervalle',
+  refresh_interval_custom: 'Personnalisé',
+  refresh_interval_hint:
+    'Lorsque SwitchHosts fonctionne, il vérifie environ une fois par minute si un rafraîchissement est nécessaire.',
+  refresh_interval_invalid: 'Saisissez un nombre entier compris entre 1 et {0}.',
+  refresh_interval_unit: 'Unité',
   refresh_remote_hosts_on_startup: 'Actualiser les hosts distants au lancement',
   refresh_remote_hosts_on_startup_desc:
     'Si activé, chaque lancement actualise automatiquement tous les hosts distants.',
@@ -327,6 +333,8 @@ const lang: LanguageDict = {
   rules: 'Règles',
   save_success: 'Enregistré',
   search: 'Rechercher',
+  second: 'seconde',
+  seconds: 'secondes',
   select_all: 'Tout sélectionner',
   selected: 'Sélectionné',
   settings: 'Paramètres',
