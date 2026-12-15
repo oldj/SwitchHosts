@@ -47,7 +47,7 @@ const PathLink = (props: { link: string; icon?: React.ReactNode }) => {
         }}
       >
         {icon}
-        {link}
+        <bdi dir="ltr">{link}</bdi>
       </a>
     </Tooltip>
   )
@@ -55,7 +55,8 @@ const PathLink = (props: { link: string; icon?: React.ReactNode }) => {
 
 const Advanced = (props: IProps) => {
   const { data, onChange, onSaveHttpApi } = props
-  const { i18n, lang } = useI18n()
+  const { lang } = useI18n()
+  const [resetBeforePath, resetAfterPath] = lang.reset_data_dir_confirm.split('{0}')
   const { platform } = agent
   const [hostsPath, setHostsPath] = useState('')
   const [dataDir, setDataDir] = useState('')
@@ -255,7 +256,13 @@ const Advanced = (props: IProps) => {
         onClose={() => setResetConfirmOpen(false)}
         onConfirm={onResetDataDir}
         title={lang.reset}
-        message={i18n.trans('reset_data_dir_confirm', [defaultPath])}
+        message={
+          <>
+            {resetBeforePath}
+            <bdi dir="ltr">{defaultPath}</bdi>
+            {resetAfterPath}
+          </>
+        }
         confirmLabel={lang.reset}
         danger
       />

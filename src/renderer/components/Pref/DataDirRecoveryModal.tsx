@@ -92,10 +92,14 @@ const DataDirRecoveryModal = ({ recovery, defaultDir }: Props) => {
         <Text size="sm">
           {isInvalid ? lang.data_dir_invalid_message : lang.data_dir_missing_message}
         </Text>
-        {recovery?.path ? <Code block>{recovery.path}</Code> : null}
+        {recovery?.path ? (
+          <Code block dir="ltr">
+            {recovery.path}
+          </Code>
+        ) : null}
         <Stack gap="8px" mt={20}>
           <Tooltip
-            label={defaultDir}
+            label={<bdi dir="ltr">{defaultDir}</bdi>}
             disabled={!defaultDir}
             multiline
             maw={360}

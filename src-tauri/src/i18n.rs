@@ -56,6 +56,7 @@ enum MenuLocale {
     Vi,
     Ru,
     Th,
+    Ar,
 }
 
 pub fn menu_labels<R: Runtime>(app: &AppHandle<R>) -> MenuLabels {
@@ -97,6 +98,7 @@ fn find_window_title_for_locale(locale: Option<&str>) -> &'static str {
         MenuLocale::Vi => "Tìm",
         MenuLocale::Ru => "Найти",
         MenuLocale::Th => "ค้นหา",
+        MenuLocale::Ar => "بحث",
         MenuLocale::En => "Find",
     }
 }
@@ -614,6 +616,40 @@ impl MenuLabels {
                 show_dock_icon: "แสดงไอคอน Dock",
                 hide_dock_icon: "ซ่อนไอคอน Dock",
             },
+            MenuLocale::Ar => Self {
+                file: "ملف",
+                edit: "تعديل",
+                view: "عرض",
+                window: "النافذة",
+                help: "مساعدة",
+                about_app: "حول SwitchHosts",
+                new: "جديد",
+                preferences: "التفضيلات…",
+                comment_uncomment: "تعليق السطر / إلغاء التعليق",
+                find: "بحث…",
+                feedback: "الملاحظات",
+                homepage: "الصفحة الرئيسية",
+                services: "الخدمات",
+                hide_app: "إخفاء SwitchHosts",
+                hide: "إخفاء",
+                hide_others: "إخفاء الآخرين",
+                show_all: "إظهار الكل",
+                quit_app: "إنهاء SwitchHosts",
+                quit: "إنهاء",
+                close_window: "إغلاق النافذة",
+                undo: "تراجع",
+                redo: "إعادة",
+                cut: "قص",
+                copy: "نسخ",
+                paste: "لصق",
+                select_all: "تحديد الكل",
+                fullscreen: "تفعيل ملء الشاشة أو إلغاؤه",
+                minimize: "تصغير",
+                maximize: "تكبير",
+                show_main_window: "إظهار النافذة الرئيسية",
+                show_dock_icon: "إظهار أيقونة Dock",
+                hide_dock_icon: "إخفاء أيقونة Dock",
+            },
             MenuLocale::En => Self {
                 file: "File",
                 edit: "Edit",
@@ -674,6 +710,7 @@ fn normalize_locale(locale: Option<&str>) -> MenuLocale {
         "vi" => MenuLocale::Vi,
         "ru" => MenuLocale::Ru,
         "th" => MenuLocale::Th,
+        "ar" => MenuLocale::Ar,
         _ if key.starts_with("fr_") => MenuLocale::Fr,
         _ if key.starts_with("de_") => MenuLocale::De,
         _ if key.starts_with("ja_") => MenuLocale::Ja,
@@ -687,6 +724,7 @@ fn normalize_locale(locale: Option<&str>) -> MenuLocale {
         _ if key.starts_with("vi_") => MenuLocale::Vi,
         _ if key.starts_with("ru_") => MenuLocale::Ru,
         _ if key.starts_with("th_") => MenuLocale::Th,
+        _ if key.starts_with("ar_") => MenuLocale::Ar,
         _ => MenuLocale::En,
     }
 }
@@ -722,6 +760,7 @@ mod tests {
             ("vi", "vi-VN", "Tệp", "Tìm"),
             ("ru", "ru-RU", "Файл", "Найти"),
             ("th", "th-TH", "ไฟล์", "ค้นหา"),
+            ("ar", "ar-SA", "ملف", "بحث"),
         ] {
             let labels = MenuLabels::for_locale(Some(locale));
             assert_eq!(labels.file, file);
@@ -736,6 +775,15 @@ mod tests {
             assert!(labels.quit_app.contains("SwitchHosts"));
             assert_ne!(labels.preferences, "Preferences…");
         }
+    }
+
+    #[test]
+    fn uses_arabic_for_the_app_and_tray_menus() {
+        let labels = MenuLabels::for_locale(Some("ar-EG"));
+        assert_eq!(labels.preferences, "التفضيلات…");
+        assert_eq!(labels.find, "بحث…");
+        assert_eq!(labels.show_main_window, "إظهار النافذة الرئيسية");
+        assert_eq!(labels.quit, "إنهاء");
     }
 
     #[test]

@@ -5,6 +5,7 @@
 
 import {
   createTheme,
+  DirectionProvider,
   Drawer,
   MantineColorsTuple,
   MantineProvider,
@@ -123,12 +124,14 @@ const AppRoot = () => {
   useEffect(() => applyDocumentLocale(locale, document, { ltrOnly }), [locale, ltrOnly])
 
   return (
-    <MantineProvider theme={theme} forceColorScheme={resolvedTheme}>
-      <Notifications position="top-center" />
-      <PageWrapper>
-        <RouterProvider router={router} />
-      </PageWrapper>
-    </MantineProvider>
+    <DirectionProvider>
+      <MantineProvider theme={theme} forceColorScheme={resolvedTheme}>
+        <Notifications position="top-center" />
+        <PageWrapper>
+          <RouterProvider router={router} />
+        </PageWrapper>
+      </MantineProvider>
+    </DirectionProvider>
   )
 }
 

@@ -1,4 +1,22 @@
-import { expect, getMockState, test } from './support/test'
+import type { Page } from '@playwright/test'
+import {
+  expect,
+  firstInvokeArg,
+  getMockCalls,
+  getMockState,
+  showRightPanel,
+  test,
+} from './support/test'
+
+async function openArabicPreferences(page: Page) {
+  await page.getByLabel('Settings', { exact: true }).click()
+  await page.getByText('Preferences', { exact: true }).click()
+  const preferences = page.getByRole('dialog')
+  await preferences.getByRole('combobox').click()
+  await page.getByRole('option', { name: 'العربية', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  return preferences
+}
 
 test('shows all languages and saves each newly supported language', async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 752 })
@@ -39,4 +57,40 @@ test('shows all languages and saves each newly supported language', async ({ pag
   await page.getByRole('option', { name: 'English', exact: true }).click()
   await expect(preferences.getByRole('tab', { name: 'General', exact: true })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+})
+
+test('tab navigation follows the visible direction when switching languages', async ({ page }) => {
+  const preferences = await openArabicPreferences(page)
+  const tab = (name: string) => preferences.getByRole('tab', { name, exact: true })
+  await tab('عام').press('ArrowLeft')
+  await expect(tab('الأوامر')).toBeFocused()
+  await tab('الأوامر').press('ArrowRight')
+  await expect(tab('عام')).toBeFocused()
+
+  await preferences.getByRole('combobox').click()
+  await page.getByRole('option', { name: 'English', exact: true }).click()
+  await tab('General').press('ArrowRight')
+  await expect(tab('Commands')).toBeFocused()
+})
+
+test('Arabic keeps file paths left-to-right and opens the original paths', async ({ page }) => {
+  await showRightPanel(page)
+  const preferences = await openArabicPreferences(page)
+  await preferences.getByRole('tab', { name: 'متقدم' }).click()
+  await expect(page.getByTestId('right-panel').getByText('/etc/hosts')).toHaveCSS(
+    'direction',
+    'ltr',
+  )
+  const paths = ['/etc/hosts', '/Users/e2e/.SwitchHosts']
+  for (const path of paths) {
+    const text = preferences.getByText(path, { exact: true })
+    await expect(text).toHaveCSS('direction', 'ltr')
+    await text.click()
+  }
+  await expect
+    .poll(async () => {
+      const calls = await getMockCalls(page)
+      return calls.filter((call) => call.cmd === 'show_item_in_folder').map(firstInvokeArg)
+    })
+    .toEqual(paths)
 })

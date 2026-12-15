@@ -50,7 +50,9 @@ const ChangeDataDirModal = ({ opened, onClose, dataDir, isEmpty }: Props) => {
       closeOnEscape={!loading}
     >
       <Stack gap="md">
-        <Code block>{dataDir}</Code>
+        <Code block dir="ltr">
+          {dataDir}
+        </Code>
         <Text size="sm" c="dimmed">
           {lang.data_dir_subfolder_note}
         </Text>

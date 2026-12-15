@@ -71,7 +71,7 @@ const SystemHostsPanel = () => {
           <InfoRow label={lang.hosts_type} value={lang.system} />
           <InfoRow
             label={stripTrailingColon(lang.your_hosts_file_is)}
-            value={path || '—'}
+            value={path ? <bdi dir="ltr">{path}</bdi> : '—'}
             mono
           />
           {ruleCount != null ? (
