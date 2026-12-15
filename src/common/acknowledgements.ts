@@ -48,4 +48,5 @@ export default [
   { name: 'cui fliter', link: 'https://github.com/cuishuang' },
   { name: 'Jarvis', link: 'https://github.com/Jarvis636431' },
   { name: 'Ömer Faruk KAYIKCI', link: 'https://github.com/omerfarukkykc' },
+  { name: 'Moamen Abdulraouf', link: 'https://github.com/moamen-ui' },
 ]
