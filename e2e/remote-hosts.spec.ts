@@ -333,16 +333,10 @@ test.describe('remote hosts', () => {
   })
 
   test('preserves an exact seconds interval when editing another field', async ({ page }) => {
-    let drawer = await editEntry(page, 'Remote Blocklist')
-    await chooseSelectOption(page, drawer, 'Auto Refresh', 'Custom')
-    await drawer.getByLabel('Interval', { exact: true }).fill('90')
-    await chooseSelectOption(page, drawer, 'Unit', 'seconds')
-    await drawer.getByRole('button', { name: 'OK', exact: true }).click()
-    await expect(drawer).not.toBeVisible()
-
-    drawer = await editEntry(page, 'Remote Blocklist')
-    await expect(drawer.getByLabel('Interval', { exact: true })).toHaveValue('90')
-    await expect(drawer.getByLabel('Unit', { exact: true })).toHaveValue('seconds')
+    await gotoApp(page, '/?e2eLegacyInterval=true')
+    const drawer = await editEntry(page, 'Remote Blocklist')
+    await expect(drawer.getByLabel('Auto Refresh', { exact: true })).toHaveValue('90 seconds')
+    await expect(drawer.getByLabel('Interval', { exact: true })).not.toBeVisible()
     await drawer.getByLabel('Hosts Title', { exact: true }).fill('Renamed subscription')
     await drawer.getByRole('button', { name: 'OK', exact: true }).click()
     await expect
@@ -352,6 +346,12 @@ test.describe('remote hosts', () => {
         return remote?.refresh_interval
       })
       .toBe(90)
+
+    const reopened = await editEntry(page, 'Renamed subscription')
+    await chooseSelectOption(page, reopened, 'Auto Refresh', 'Custom')
+    await expect(reopened.getByLabel('Interval', { exact: true })).toHaveValue('')
+    await reopened.getByLabel('Unit', { exact: true }).click()
+    await expect(page.getByRole('option')).toHaveText(['minutes', 'hours', 'days'])
   })
 
   test('keeps remote refresh metadata unchanged when refresh fails', async ({ page }) => {

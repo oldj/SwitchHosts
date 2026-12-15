@@ -42,9 +42,9 @@ import {
 } from '@renderer/core/notify'
 import useOnBroadcast from '@renderer/core/useOnBroadcast'
 import {
+  customIntervalUnits,
   formatInterval,
   getRefreshIntervalUnit,
-  refreshIntervalUnits,
 } from '@renderer/utils/formatInterval'
 import lodash from 'lodash'
 import React, { useId, useMemo, useRef, useState } from 'react'
@@ -88,9 +88,11 @@ const EditHostsInfo = () => {
   const source = (hosts?.source as 'url' | 'domain') || 'url'
   const savedInterval = hosts?.refresh_interval ?? 0
   const storedInterval = Number.isInteger(savedInterval) && savedInterval > 0 ? savedInterval : 0
-  const initialRefreshOption = refreshPresets.includes(storedInterval) ? storedInterval : 'custom'
-  const selectedRefreshOption = refreshOption ?? initialRefreshOption
   const storedUnit = getRefreshIntervalUnit(storedInterval).seconds
+  // Keep an imported seconds value as a choice only for the profile that already uses it.
+  const presets = storedUnit === 1 ? [...refreshPresets, storedInterval] : refreshPresets
+  const initialRefreshOption = presets.includes(storedInterval) ? storedInterval : 'custom'
+  const selectedRefreshOption = refreshOption ?? initialRefreshOption
   const intervalDraft =
     customInterval ??
     (initialRefreshOption === 'custom'
@@ -581,7 +583,7 @@ const EditHostsInfo = () => {
               setValidateInterval(false)
             }}
             data={[
-              ...refreshPresets.map((seconds) => ({
+              ...presets.map((seconds) => ({
                 value: seconds,
                 label: formatInterval(seconds, lang),
               })),
@@ -619,7 +621,7 @@ const EditHostsInfo = () => {
                 <Select<number>
                   label={lang.refresh_interval_unit}
                   value={intervalDraft.secondsPerUnit}
-                  data={[...refreshIntervalUnits]
+                  data={[...customIntervalUnits]
                     .reverse()
                     .map((unit) => ({ value: unit.seconds, label: lang[unit.plural] }))}
                   onChange={(secondsPerUnit) => {

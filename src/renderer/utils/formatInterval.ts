@@ -4,15 +4,14 @@ type Lang = ReturnType<typeof useI18n>['lang']
 
 const secondsUnit = { seconds: 1, singular: 'second', plural: 'seconds' } as const
 
-export const refreshIntervalUnits = [
+export const customIntervalUnits = [
   { seconds: 86400, singular: 'day', plural: 'days' },
   { seconds: 3600, singular: 'hour', plural: 'hours' },
   { seconds: 60, singular: 'minute', plural: 'minutes' },
-  secondsUnit,
 ] as const
 
 export const getRefreshIntervalUnit = (seconds: number) =>
-  refreshIntervalUnits.find((unit) => seconds % unit.seconds === 0) ?? secondsUnit
+  customIntervalUnits.find((unit) => seconds % unit.seconds === 0) ?? secondsUnit
 
 export const formatInterval = (seconds: number, lang: Lang): string => {
   if (!Number.isInteger(seconds) || seconds <= 0) return lang.never

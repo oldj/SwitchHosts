@@ -180,6 +180,9 @@
   }
 
   const searchParams = new URLSearchParams(window.location.search)
+  if (searchParams.get('e2eLegacyInterval') === 'true') {
+    state.list.find((item) => item.id === 'remote-blocklist').refresh_interval = 90
+  }
   if (searchParams.get('e2eHttpApiStartupFailure') === 'true') {
     configs.http_api_on = true
     state.httpApiError = { code: 'permission_denied', port: 50761, reason: 'Access denied' }
