@@ -286,6 +286,12 @@ export default {
   read_only: 'Chỉ đọc',
   redo: 'Làm lại',
   refresh: 'Làm mới',
+  refresh_interval_amount: 'Khoảng thời gian',
+  refresh_interval_custom: 'Tùy chỉnh',
+  refresh_interval_hint:
+    'Trong khi chạy, SwitchHosts kiểm tra khoảng mỗi phút một lần xem đã đến lúc làm mới chưa.',
+  refresh_interval_invalid: 'Nhập một số nguyên từ 1 đến {0}.',
+  refresh_interval_unit: 'Đơn vị',
   refresh_remote_hosts_on_startup: 'Làm mới hosts từ xa khi khởi động',
   refresh_remote_hosts_on_startup_desc:
     'Khi bật, mỗi lần khởi động sẽ tự động làm mới tất cả mục hosts từ xa.',
@@ -305,6 +311,8 @@ export default {
   rules: 'Quy tắc',
   save_success: 'Đã lưu',
   search: 'Tìm kiếm',
+  second: 'giây',
+  seconds: 'giây',
   select_all: 'Chọn tất cả',
   selected: 'Đã chọn',
   settings: 'Cài đặt',

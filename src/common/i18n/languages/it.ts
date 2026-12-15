@@ -297,6 +297,12 @@ export default {
   read_only: 'Sola lettura',
   redo: 'Ripristina',
   refresh: 'Aggiorna',
+  refresh_interval_amount: 'Intervallo',
+  refresh_interval_custom: 'Personalizzato',
+  refresh_interval_hint:
+    'Quando è in esecuzione, SwitchHosts verifica circa una volta al minuto se è necessario aggiornare.',
+  refresh_interval_invalid: 'Inserisci un numero intero compreso tra 1 e {0}.',
+  refresh_interval_unit: 'Unità',
   refresh_remote_hosts_on_startup: 'Aggiorna hosts remoti all’avvio',
   refresh_remote_hosts_on_startup_desc:
     'Se attivato, tutte le voci hosts remote verranno aggiornate automaticamente a ogni avvio.',
@@ -317,6 +323,8 @@ export default {
   rules: 'Regole',
   save_success: 'Salvato',
   search: 'Cerca',
+  second: 'secondo',
+  seconds: 'secondi',
   select_all: 'Seleziona tutto',
   selected: 'Selezionato',
   settings: 'Impostazioni',
