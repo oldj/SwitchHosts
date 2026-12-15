@@ -49,4 +49,5 @@ export default [
   { name: 'Jarvis', link: 'https://github.com/Jarvis636431' },
   { name: 'Ömer Faruk KAYIKCI', link: 'https://github.com/omerfarukkykc' },
   { name: 'Moamen Abdulraouf', link: 'https://github.com/moamen-ui' },
+  { name: 'Peder Bergan', link: 'https://github.com/pederbe' },
 ]
