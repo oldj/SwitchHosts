@@ -1,4 +1,5 @@
 mod app_menu;
+mod cli;
 mod commands;
 pub mod dns;
 mod find;
@@ -164,6 +165,11 @@ fn maybe_run_as_elevation_helper() -> bool {
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
+/// Entry point for the `switchhosts-cli` binary.
+pub fn run_cli() -> i32 {
+    cli::run()
+}
+
 pub fn run() {
     // Windows elevation helper: when SwitchHosts is relaunched via
     // ShellExecuteExW with `runas` to perform a privileged hosts file

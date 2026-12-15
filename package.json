@@ -25,6 +25,8 @@
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
+    "cli:build": "cargo build --manifest-path src-tauri/Cargo.toml --bin switchhosts-cli",
+    "cli:install": "cargo install --path src-tauri --bin switchhosts-cli --force",
     "tauri:info": "tauri info",
     "version": "node scripts/sync-tauri-version.mjs && git add src/version.json src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock"
   },

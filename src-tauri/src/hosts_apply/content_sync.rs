@@ -219,6 +219,18 @@ pub(crate) async fn apply_pending<R: Runtime>(
     result
 }
 
+/// Same as [`apply_pending`] but without tray/UI side effects (CLI).
+pub(crate) async fn apply_pending_headless(state: &AppState) -> Result<(), StorageError> {
+    if !state.content_sync.is_pending() {
+        return Ok(());
+    }
+    let result = synchronize(state, &HeadlessHosts { state }).await;
+    if let Err(error) = &result {
+        log::warn!("saved hosts content could not be applied: {error}");
+    }
+    result
+}
+
 /// Find commands report committed replacements immediately. A task owned by
 /// the application (not the find webview) applies them and publishes recovery.
 pub(crate) fn schedule<R: Runtime>(app: &AppHandle<R>) {
@@ -258,6 +270,24 @@ impl<R: Runtime> SystemHosts for NativeHosts<'_, R> {
         commands::apply_aggregated_content(self.app, self.state, content)
             .await
             .map_err(|commands::ApplyPipelineError::Apply(error)| error)
+    }
+
+    fn matches(&self, content: &str) -> bool {
+        super::write::system_hosts_matches(content)
+    }
+}
+
+struct HeadlessHosts<'a> {
+    state: &'a AppState,
+}
+
+impl SystemHosts for HeadlessHosts<'_> {
+    fn is_current(&self, content: &str, write_mode: &str) -> bool {
+        super::write::applied_content_matches(content, write_mode)
+    }
+
+    async fn apply(&self, content: &str) -> Result<ApplyOutcome, HostsApplyError> {
+        super::headless::apply_aggregated_content(self.state, content).await
     }
 
     fn matches(&self, content: &str) -> bool {

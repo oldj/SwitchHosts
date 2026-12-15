@@ -10,6 +10,10 @@ rust-version = "1.90"
 # would otherwise win alphabetically). See src/bin/swh_helper.rs.
 default-run = "switchhosts"
 
+[[bin]]
+name = "switchhosts-cli"
+path = "src/bin/switchhosts_cli.rs"
+
 [lib]
 name = "switchhosts_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
@@ -51,6 +55,8 @@ tokio = { version = "1.53.2", features = ["process", "time", "rt", "macros", "ne
 regex = "1.13.1"
 open = "5.4.4"
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "query", "json"] }
+clap = { version = "4.5", features = ["derive"] }
+env_logger = "0.11"
 
 [target.'cfg(unix)'.dependencies]
 percent-encoding = "2.3.2"

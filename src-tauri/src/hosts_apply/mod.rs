@@ -20,6 +20,7 @@ pub mod elevation;
 pub mod error;
 pub mod helper_admin;
 pub mod helper_client;
+pub mod headless;
 pub mod history;
 pub mod recovery;
 pub mod write;

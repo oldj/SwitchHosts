@@ -78,7 +78,7 @@ use crate::storage::{AppConfig, AppState, StorageError};
 // code path.
 
 mod server;
-mod toggle;
+pub(crate) mod toggle;
 
 use toggle::{apply_toggle_in_backend, ensure_toggle_allowed, ToggleError};
 
@@ -249,6 +249,10 @@ fn bad_id_value() -> Value {
 }
 
 // ---- tree helpers ----------------------------------------------------------
+
+pub(crate) fn flatten_manifest(nodes: &[Value]) -> Vec<Value> {
+    flatten_root(nodes)
+}
 
 fn flatten_root(nodes: &[Value]) -> Vec<Value> {
     let mut out = Vec::new();

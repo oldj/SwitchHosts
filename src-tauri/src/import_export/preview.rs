@@ -472,7 +472,7 @@ impl Snapshot {
 
 #[derive(Serialize)]
 pub struct Preview {
-    id: String,
+    pub(crate) id: String,
     name: String,
     pub list: Vec<Value>,
     contents: BTreeMap<String, String>,

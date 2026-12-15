@@ -34,7 +34,7 @@ Get SwitchHosts from [GitHub Releases](https://github.com/oldj/SwitchHosts/relea
 
 ## Documentation & development
 
-See the [guide](docs/guide.md) for editing hosts, backups, the local HTTP API, and build prerequisites.
+See the [guide](docs/guide.md) for editing hosts, backups, the local HTTP API, and build prerequisites. For scripting without the GUI, see the [CLI](docs/cli.md).
 
 ```bash
 npm install

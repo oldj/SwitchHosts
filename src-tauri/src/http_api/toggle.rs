@@ -19,6 +19,15 @@ use crate::storage::{
 };
 use crate::tray;
 
+/// Toggle a hosts entry and apply to the system without a Tauri app (CLI).
+pub(crate) async fn headless_toggle(state: &AppState, id: &str) -> Result<(), ToggleError> {
+    let result = toggle(state, id, &HeadlessHosts { state }).await;
+    if !state.application_recovery.is_pending() {
+        let _ = hosts_apply::content_sync::apply_pending_headless(state).await;
+    }
+    result
+}
+
 pub(super) async fn apply_toggle_in_backend(
     app: &AppHandle<Wry>,
     id: &str,
@@ -80,6 +89,24 @@ impl SystemHosts for NativeHosts<'_> {
 
     fn matches(&self, content: &str, original_bytes: Option<&[u8]>) -> bool {
         hosts_apply::write::system_hosts_matches_snapshot(content, original_bytes)
+    }
+}
+
+struct HeadlessHosts<'a> {
+    state: &'a AppState,
+}
+
+impl SystemHosts for HeadlessHosts<'_> {
+    async fn apply(&self, content: &str) -> Result<ApplyOutcome, HostsApplyError> {
+        hosts_apply::headless::apply_aggregated_content(self.state, content).await
+    }
+
+    async fn restore(&self, outcome: &ApplyOutcome) -> Result<(), HostsApplyError> {
+        hosts_apply::headless::restore_system_hosts(outcome).await
+    }
+
+    fn matches(&self, content: &str, original_bytes: Option<&[u8]>) -> bool {
+        hosts_apply::headless::system_hosts_matches_snapshot(content, original_bytes)
     }
 }
 
@@ -205,7 +232,7 @@ pub(super) fn ensure_toggle_allowed(recovery: &ApplicationRecovery) -> Result<()
 }
 
 #[derive(Debug)]
-pub(super) enum ToggleError {
+pub(crate) enum ToggleError {
     NotFound,
     RecoveryRequired,
     WriteModeUnset,

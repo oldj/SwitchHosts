@@ -56,7 +56,7 @@ if (!existsSync(universalDir)) {
 
 // Extra cargo bin targets (besides the main `switchhosts` app binary) that
 // Tauri's universal lipo step skips. Keep in sync with src-tauri/src/bin/.
-const EXTRA_BINS = ['swh_helper']
+const EXTRA_BINS = ['swh_helper', 'switchhosts-cli']
 const ARCHES = ['aarch64-apple-darwin', 'x86_64-apple-darwin']
 
 for (const bin of EXTRA_BINS) {

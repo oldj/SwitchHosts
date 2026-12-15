@@ -32,7 +32,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde_json::{json, Value};
-use tauri::{AppHandle, Emitter, Manager, Runtime};
+use tauri::{AppHandle, Emitter, Manager, Runtime, Wry};
 
 use crate::http;
 use crate::storage::{entries, manifest::Manifest, AppState};
@@ -169,11 +169,19 @@ pub async fn refresh_one<R: Runtime>(
     state: &AppState,
     id: &str,
 ) -> Result<RefreshOutcome, RefreshError> {
-    refresh_one_inner(app, state, id, true).await
+    refresh_one_inner(Some(app), state, id, true).await
+}
+
+/// Headless refresh for CLI usage (no renderer events).
+pub async fn refresh_one_headless(
+    state: &AppState,
+    id: &str,
+) -> Result<RefreshOutcome, RefreshError> {
+    refresh_one_inner::<Wry>(None, state, id, true).await
 }
 
 async fn refresh_one_inner<R: Runtime>(
-    app: &AppHandle<R>,
+    app: Option<&AppHandle<R>>,
     state: &AppState,
     id: &str,
     emit_content_changed: bool,
@@ -229,12 +237,14 @@ async fn refresh_one_inner<R: Runtime>(
 
     // Step 4: tell the UI. Both events match the Electron broadcast
     // names so the existing renderer subscribers fire unchanged.
-    let _ = app.emit(
-        "hosts_refreshed",
-        json!({ "_args": [updated_snapshot.clone()] }),
-    );
-    if content_changed && emit_content_changed {
-        let _ = app.emit("hosts_content_changed", json!({ "_args": [id] }));
+    if let Some(app) = app {
+        let _ = app.emit(
+            "hosts_refreshed",
+            json!({ "_args": [updated_snapshot.clone()] }),
+        );
+        if content_changed && emit_content_changed {
+            let _ = app.emit("hosts_content_changed", json!({ "_args": [id] }));
+        }
     }
 
     let outcome = if content_changed {
@@ -251,11 +261,22 @@ async fn refresh_one_inner<R: Runtime>(
     // An unchanged fetch has no new application to report. Other producers
     // own their pending sync; their failures must not relabel this refresh.
     if emit_content_changed {
-        return apply_refreshed_content(
-            outcome,
-            crate::hosts_apply::content_sync::apply_pending(app, state),
-        )
-        .await;
+        return match app {
+            Some(app) => {
+                apply_refreshed_content(
+                    outcome,
+                    crate::hosts_apply::content_sync::apply_pending(app, state),
+                )
+                .await
+            }
+            None => {
+                apply_refreshed_content(
+                    outcome,
+                    crate::hosts_apply::content_sync::apply_pending_headless(state),
+                )
+                .await
+            }
+        };
     }
     Ok(outcome)
 }
@@ -386,7 +407,7 @@ async fn refresh_many<R: Runtime>(
     let mut results = Vec::with_capacity(ids.len());
     let mut changed_ids = Vec::new();
     for id in ids {
-        let outcome = refresh_one_inner(app, state, &id, false).await;
+        let outcome = refresh_one_inner(Some(app), state, &id, false).await;
         if matches!(&outcome, Ok(RefreshOutcome::Updated { .. })) {
             changed_ids.push(id.clone());
         }
