@@ -16,7 +16,7 @@
 
 轻松管理和切换 hosts 文件，基于 [Tauri](https://tauri.app/) 和 [React](https://react.dev/) 构建。
 
-[项目主页](https://switchhosts.app) · [English](README.md) · [繁體中文](README.zh_hant.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md)
+[项目主页](https://switchhosts.app) · [English](README.md) · [繁體中文](README.zh_hant.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
 
 <img src="./screenshots/switchhosts-light.png" alt="SwitchHosts 截图" width="978">
 
