@@ -57,6 +57,7 @@ open = "5.4.4"
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "query", "json"] }
 clap = { version = "4.5", features = ["derive"] }
 env_logger = "0.11"
+notify = "8.2.0"
 
 [target.'cfg(unix)'.dependencies]
 percent-encoding = "2.3.2"

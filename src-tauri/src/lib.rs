@@ -17,6 +17,7 @@ mod lifecycle;
 mod migration;
 mod refresh;
 mod storage;
+mod storage_watch;
 mod tray;
 mod window_theme;
 
@@ -287,6 +288,9 @@ pub fn run() {
             // an undo journal; a second launch must not roll back its work.
             app.manage(AppState::bootstrap()?);
             app.manage(import_export::preview::Sessions::default());
+
+            let watch_paths = app.state::<AppState>().paths.clone();
+            storage_watch::start(app.handle().clone(), watch_paths);
 
             // We build the main window programmatically (rather than
             // declaring it in tauri.conf.json) so saved geometry can be
