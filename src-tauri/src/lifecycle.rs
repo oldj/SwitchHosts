@@ -55,6 +55,10 @@ const MAIN_WINDOW_READY_EVENT: &str = "main_window_ready";
 /// (see `focus_main_on_second_instance`).
 pub const LOGIN_LAUNCH_ARG: &str = "--launched-at-login";
 
+/// Passed when `switchhosts-cli` finishes a mutation so the owning GUI
+/// instance reloads list/tray views without requiring a full quit/restart.
+pub const CLI_STORAGE_CHANGED_ARG: &str = "--swh-cli-storage-changed";
+
 /// How long after a hidden login launch the main window ignores macOS
 /// `Reopen` events. Right after login, loginwindow's window-restore and
 /// stale login items "open" the already-running app, which AppKit
@@ -1155,6 +1159,18 @@ fn schedule_main_window_restore_after_dock_policy<R: Runtime>(
 /// user asked to keep hidden. A user-initiated second launch (Finder,
 /// `open -n`, desktop shortcut) never carries the marker and still
 /// focuses the window immediately, at any time.
+pub fn on_second_instance<R: Runtime + 'static>(
+    app: &AppHandle<R>,
+    args: Vec<String>,
+    cwd: String,
+) {
+    if args.iter().any(|arg| arg == CLI_STORAGE_CHANGED_ARG) {
+        crate::storage_watch::request_reload(app);
+        return;
+    }
+    focus_main_on_second_instance(app, args, cwd);
+}
+
 pub fn focus_main_on_second_instance<R: Runtime + 'static>(
     app: &AppHandle<R>,
     args: Vec<String>,

@@ -186,7 +186,7 @@ pub fn run() {
         // Single-instance MUST be the first plugin so a second
         // launch is intercepted before any other plugin starts up.
         .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
-            lifecycle::focus_main_on_second_instance(app, args, cwd)
+            lifecycle::on_second_instance(app, args, cwd)
         }));
 
     let app = builder

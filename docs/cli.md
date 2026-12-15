@@ -54,4 +54,6 @@ Privileged writes use the same OS flows as the GUI (admin prompt on macOS, etc.)
 
 The GUI can still expose the local HTTP API on port 50761. The CLI does not require the app to be running; it operates on storage directly. When the main window is open, prefer the CLI for scripting so you do not race with in-app apply/recovery state.
 
-When SwitchHosts **is** running, the app watches the data directory for external writes (including CLI). The main window and tray list should refresh within about a second after a CLI command that changes `manifest.json`, entries, or preferences — no manual restart required.
+When SwitchHosts **is** running, the app watches the data directory for external writes (including CLI). After `toggle`, `apply`, `refresh`, `content set`, or `import`, the CLI also pings the running GUI (single-instance) so the main window, tray list, and system-hosts panel reload — usually within about a second, without quitting the app.
+
+If the UI still looks stale, quit SwitchHosts fully (menu **Quit**, not only closing the window) and reopen once, or rebuild from a branch that includes the storage watcher (see PR #1080).

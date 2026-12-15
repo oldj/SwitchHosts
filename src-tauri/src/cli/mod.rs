@@ -1,5 +1,7 @@
 //! Headless command-line interface — same data directory and apply pipeline as the GUI.
 
+mod gui_notify;
+
 use std::io::{self, Read, Write};
 use std::path::PathBuf;
 
@@ -119,6 +121,7 @@ pub fn run() -> i32 {
 
 async fn run_async(cli: Cli) -> Result<(), String> {
     let state = AppState::bootstrap().map_err(|e| e.to_string())?;
+    let mut notify_gui = false;
     match cli.command {
         Commands::Version => {
             let manifest = state.read_manifest().map_err(|e| e.to_string())?;
@@ -126,15 +129,27 @@ async fn run_async(cli: Cli) -> Result<(), String> {
             println!(env!("SWH_VERSION"));
         }
         Commands::List { json } => cmd_list(&state, json)?,
-        Commands::Toggle { id_or_title } => cmd_toggle(&state, &id_or_title).await?,
-        Commands::Apply => cmd_apply(&state).await?,
-        Commands::Refresh { id_or_title } => cmd_refresh(&state, &id_or_title).await?,
+        Commands::Toggle { id_or_title } => {
+            cmd_toggle(&state, &id_or_title).await?;
+            notify_gui = true;
+        }
+        Commands::Apply => {
+            cmd_apply(&state).await?;
+            notify_gui = true;
+        }
+        Commands::Refresh { id_or_title } => {
+            cmd_refresh(&state, &id_or_title).await?;
+            notify_gui = true;
+        }
         Commands::Content { cmd } => match cmd {
             ContentCmd::Show { id_or_title } => cmd_content_show(&state, &id_or_title)?,
             ContentCmd::Set {
                 id_or_title,
                 file,
-            } => cmd_content_set(&state, &id_or_title, file)?,
+            } => {
+                cmd_content_set(&state, &id_or_title, file)?;
+                notify_gui = true;
+            }
         },
         Commands::System => cmd_system()?,
         Commands::DataDir => println!("{}", state.paths.root.display()),
@@ -142,11 +157,17 @@ async fn run_async(cli: Cli) -> Result<(), String> {
             Some(ConfigCmd::Show { json }) => cmd_config_show(&state, json)?,
             None => cmd_config_show(&state, true)?,
         },
-        Commands::Import { file } => cmd_import(&state, &file)?,
+        Commands::Import { file } => {
+            cmd_import(&state, &file)?;
+            notify_gui = true;
+        }
         Commands::Export { file } => cmd_export(&state, &file)?,
         Commands::Trash { cmd } => match cmd {
             TrashCmd::List { json } => cmd_trash_list(&state, json)?,
         },
+    }
+    if notify_gui {
+        gui_notify::notify_gui_storage_changed();
     }
     Ok(())
 }
