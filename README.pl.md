@@ -16,7 +16,7 @@
 
 Łatwo zarządzaj plikami hosts i przełączaj je. Aplikacja oparta na [Tauri](https://tauri.app/) i [React](https://react.dev/).
 
-[Strona główna](https://switchhosts.app) · [English](README.md) · [简体中文](README.zh_hans.md) · [繁體中文](README.zh_hant.md) · [Türkçe](README.tr.md)
+[Strona główna](https://switchhosts.app) · [English](README.md) · [简体中文](README.zh_hans.md) · [繁體中文](README.zh_hant.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
 
 <img src="./screenshots/switchhosts-light.png" alt="Zrzut ekranu SwitchHosts" width="978">
 

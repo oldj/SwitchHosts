@@ -17,7 +17,7 @@
 
 Manage and switch hosts files with ease. Built with [Tauri](https://tauri.app/) and [React](https://react.dev/).
 
-[Homepage](https://switchhosts.app) · [简体中文](README.zh_hans.md) · [繁體中文](README.zh_hant.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md)
+[Homepage](https://switchhosts.app) · [简体中文](README.zh_hans.md) · [繁體中文](README.zh_hant.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
 
 <img src="./screenshots/switchhosts-light.png" alt="SwitchHosts screenshot" width="978">
 
