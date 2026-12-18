@@ -770,12 +770,15 @@ describe('FindPage search state', () => {
     mocks.configs.find_result_column_widths = [240, 180, 90]
     render(<FindPage />)
 
+    // jsdom uses pointer ID 1 for the active mouse during pointer capture.
+    const mouse = { pointerId: 1, pointerType: 'mouse' }
     await act(async () => {
       fireEvent.pointerDown(screen.getByLabelText('Resize match and title columns'), {
+        ...mouse,
         clientX: 300,
       })
-      fireEvent.pointerMove(window, { clientX: 50 })
-      fireEvent.pointerUp(window, { clientX: 50 })
+      fireEvent.pointerMove(window, { ...mouse, clientX: 50 })
+      fireEvent.pointerUp(window, { ...mouse, clientX: 50 })
       await Promise.resolve()
     })
 

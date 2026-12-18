@@ -27,9 +27,9 @@ test.describe('trashcan', () => {
         return key
       })
       // Reload the main list without resetting the in-memory backend mock.
-      await page.getByLabel('Trashcan').click()
-      await page.getByLabel('Hosts').click()
-      await page.getByLabel('Trashcan').click()
+      await page.getByRole('button', { name: 'Trashcan', exact: true }).click()
+      await page.getByRole('button', { name: 'Hosts', exact: true }).click()
+      await page.getByRole('button', { name: 'Trashcan', exact: true }).click()
       await expect(page.locator('[data-id="local-dev"]')).toBeVisible()
       expect(await page.evaluate((key) => localStorage.getItem(key), key)).toContain(
         'recoverable draft',
@@ -60,7 +60,7 @@ test.describe('trashcan', () => {
   test('moves an entry to trashcan and restores it', async ({ page }) => {
     await moveLocalDevToTrashcan(page)
 
-    await page.getByLabel('Trashcan').click()
+    await page.getByRole('button', { name: 'Trashcan', exact: true }).click()
     await page.locator('[data-id="local-dev"]').click()
     await showRightPanel(page)
     await page.getByRole('button', { name: 'Restore' }).click()
@@ -84,7 +84,7 @@ test.describe('trashcan', () => {
       .poll(async () => (await getMockState(page)).contents['local-dev'])
       .toBe('127.0.0.1 restored.test')
 
-    await page.getByLabel('Hosts').click()
+    await page.getByRole('button', { name: 'Hosts', exact: true }).click()
     await expect(page.locator('[data-id="local-dev"]')).toContainText('Development')
   })
 
@@ -92,7 +92,7 @@ test.describe('trashcan', () => {
     await moveLocalDevToTrashcan(page)
     await clearMockCalls(page)
 
-    await page.getByLabel('Trashcan').click()
+    await page.getByRole('button', { name: 'Trashcan', exact: true }).click()
     await page.locator('[data-id="local-dev"]').click()
     await showRightPanel(page)
     await page.getByRole('button', { name: 'Delete' }).click()
@@ -120,7 +120,7 @@ test.describe('trashcan', () => {
     await moveLocalDevToTrashcan(page)
     await clearMockCalls(page)
 
-    await page.getByLabel('Trashcan').click()
+    await page.getByRole('button', { name: 'Trashcan', exact: true }).click()
     const clearButton = page.getByLabel('Empty Trashcan')
     const leftResizeHandle = page.getByRole('separator').first()
     await expect(clearButton).toBeVisible()

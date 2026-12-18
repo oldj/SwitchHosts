@@ -24,40 +24,40 @@ harness = false
 required-features = ["native-tray-tests"]
 
 [build-dependencies]
-tauri-build = { version = "2.7.1", features = [] }
-serde_json = "1.0.151"
+tauri-build = { version = "2.7.6", features = [] }
+serde_json = "1.0.157"
 
 [dependencies]
 # Tauri 2.12 uses tray-icon 0.25, which restores left-click forwarding on
 # macOS 27 when a tray menu is attached (tauri-apps/tray-icon#365).
-tauri = { version = "2.12.1", features = ["macos-private-api", "tray-icon", "image-png"] }
+tauri = { version = "2.12.7", features = ["macos-private-api", "tray-icon", "image-png"] }
 tauri-plugin-autostart = "2.7.0"
-tauri-plugin-dialog = "2.8.1"
-tauri-plugin-log = "2.10.0"
-tauri-plugin-single-instance = "2.5.2"
+tauri-plugin-dialog = "2.8.4"
+tauri-plugin-log = "2.10.2"
+tauri-plugin-single-instance = "2.5.5"
 tauri-plugin-updater = "2.14.1"
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.151"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 dirs = "7.0.0"
 thiserror = "2.0.21"
-log = "0.4.34"
+log = "0.4.35"
 # Share reqwest 0.13 with tauri-plugin-updater so SOCKS support is enabled
 # for both subscriptions and update downloads through feature unification.
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "gzip", "brotli", "socks"] }
 # Inspect typed TLS errors from reqwest without changing its TLS configuration.
-rustls = { version = "0.23.45", default-features = false, features = ["std"] }
-chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
-tokio = { version = "1.53.2", features = ["process", "time", "rt", "macros", "net"] }
-regex = "1.13.1"
-open = "5.4.4"
+rustls = { version = "0.23.49", default-features = false, features = ["std"] }
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
+tokio = { version = "1.54.2", features = ["process", "time", "rt", "macros", "net"] }
+regex = "1.13.2"
+open = "5.4.5"
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "query", "json"] }
 
 [target.'cfg(unix)'.dependencies]
 percent-encoding = "2.3.2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
-libc = "0.2.190"
-objc2 = "0.6.4"
+libc = "0.2.191"
+objc2 = "0.6.5"
 objc2-foundation = { version = "0.3.2", features = ["NSGeometry", "objc2-core-foundation"] }
 block2 = "0.6.2"
 objc2-core-graphics = { version = "0.3.2", default-features = false, features = ["CGDirectDisplay"] }
@@ -67,7 +67,7 @@ objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSBu
 # Keep support for older NSIS archives compressed with Deflate. The updater
 # disables zip's default features, and new releases use stored entries.
 zip = { version = "9.10.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
-windows-sys = { version = "0.61.2", features = [
+windows-sys = { version = "0.101.0", features = [
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
     "Win32_Foundation",
@@ -86,5 +86,5 @@ opt-level = "s"
 strip = true
 
 [dev-dependencies]
-rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
-time = "0.3"
+rcgen = { version = "0.14.12", default-features = false, features = ["ring", "pem"] }
+time = "0.3.55"

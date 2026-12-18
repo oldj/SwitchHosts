@@ -123,7 +123,7 @@ jobs:
           ref: ${{ needs.prep.outputs.tag || github.ref }}
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -147,7 +147,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Rust cache
-        uses: swatinem/rust-cache@v2.9.2
+        uses: swatinem/rust-cache@v2.9.3
         with:
           workspaces: src-tauri -> target
 
@@ -320,7 +320,7 @@ jobs:
           ref: ${{ needs.prep.outputs.tag || github.ref }}
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -331,7 +331,7 @@ jobs:
           targets: ${{ matrix.rust_targets }}
 
       - name: Rust cache
-        uses: swatinem/rust-cache@v2.9.2
+        uses: swatinem/rust-cache@v2.9.3
         with:
           workspaces: src-tauri -> target
 
@@ -371,7 +371,7 @@ jobs:
 
       - name: Build and release (Tauri)
         id: tauri
-        uses: tauri-apps/tauri-action@action-v1.0.0
+        uses: tauri-apps/tauri-action@action-v1.0.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # macOS signing
@@ -532,7 +532,7 @@ jobs:
           ref: ${{ needs.prep.outputs.tag || github.ref }}
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           cache: npm
