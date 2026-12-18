@@ -55,7 +55,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "ahooks": "3.10.0",
     "clsx": "2.1.1",
-    "eslint": "^10.12.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.13.0",
     "jotai": "3.0.1",
@@ -70,7 +70,7 @@
     "sass": "1.105.1",
     "smooth-scroll-into-view-if-needed": "2.0.2",
     "typescript": "6.0.3",
-    "typescript-eslint": "^8.71.0",
+    "typescript-eslint": "^8.76.0",
     "vite": "8.4.4",
     "vitest": "^5.0.3"
   }

@@ -35,7 +35,7 @@ tauri-plugin-autostart = "2.7.0"
 tauri-plugin-dialog = "2.8.1"
 tauri-plugin-log = "2.10.0"
 tauri-plugin-single-instance = "2.5.2"
-tauri-plugin-updater = "2.13.1"
+tauri-plugin-updater = "2.14.1"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 dirs = "7.0.0"
@@ -64,6 +64,9 @@ objc2-core-graphics = { version = "0.3.2", default-features = false, features = 
 objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSButton", "NSColor", "NSControl", "NSEvent", "NSGraphics", "NSPanel", "NSResponder", "NSScreen", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
+# Keep support for older NSIS archives compressed with Deflate. The updater
+# disables zip's default features, and new releases use stored entries.
+zip = { version = "9.10.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 windows-sys = { version = "0.61.2", features = [
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",

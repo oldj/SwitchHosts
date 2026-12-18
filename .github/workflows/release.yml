@@ -471,20 +471,34 @@ jobs:
       # Linux updater archives must be built manually.
       - name: Create updater archives (Windows)
         if: runner.os == 'Windows' && needs.prep.outputs.tag != ''
-        shell: bash
+        shell: python
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prep.outputs.tag }}
         run: |
-          TAG="${{ needs.prep.outputs.tag }}"
-          REPO="${{ github.repository }}"
-          # Find all NSIS setup executables
-          find src-tauri/target -name "*-setup.exe" -path "*/bundle/nsis/*" | while IFS= read -r EXE; do
-            BASE=$(basename "$EXE" .exe)
-            ZIP_NAME="${BASE}.nsis.zip"
-            echo "Creating: $ZIP_NAME from $EXE"
-            (cd "$(dirname "$EXE")" && powershell -Command "Compress-Archive -Path '$(basename "$EXE")' -DestinationPath '$ZIP_NAME' -Force")
-            gh release upload "$TAG" "$(dirname "$EXE")/$ZIP_NAME" --repo "$REPO" --clobber
-          done
+          import os
+          import subprocess
+          from pathlib import Path
+          from zipfile import ZIP_STORED, ZipFile
+
+          tag = os.environ["TAG"]
+          version = tag.removeprefix("v")
+          installers = list(Path("src-tauri/target").glob(f"**/bundle/nsis/SwitchHosts_{version}_*-setup.exe"))
+          if not installers:
+              raise SystemExit(f"No NSIS installer found for {tag}")
+
+          # Older Windows updaters can only extract stored ZIP entries.
+          for exe in installers:
+              archive = exe.with_suffix(".nsis.zip")
+              with ZipFile(archive, "w", compression=ZIP_STORED) as z:
+                  z.write(exe, arcname=exe.name)
+              with ZipFile(archive) as z:
+                  if z.namelist() != [exe.name] or z.getinfo(exe.name).compress_type != ZIP_STORED:
+                      raise SystemExit(f"Expected a single stored installer in {archive}")
+                  if z.read(exe.name) != exe.read_bytes():
+                      raise SystemExit(f"Installer contents changed in {archive}")
+              subprocess.run(["gh", "release", "upload", tag, str(archive),
+                              "--repo", os.environ["GITHUB_REPOSITORY"], "--clobber"], check=True)
 
       - name: Create updater archives (Linux)
         if: runner.os == 'Linux' && needs.prep.outputs.tag != ''
