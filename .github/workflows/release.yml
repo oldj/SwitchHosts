@@ -505,16 +505,29 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prep.outputs.tag }}
         run: |
-          TAG="${{ needs.prep.outputs.tag }}"
-          REPO="${{ github.repository }}"
-          # Find all AppImage files
-          find src-tauri/target -name "*.AppImage" -path "*/bundle/appimage/*" | while IFS= read -r AI; do
-            TAR_NAME="$(basename "$AI").tar.gz"
-            echo "Creating: $TAR_NAME from $AI"
-            tar czf "/tmp/$TAR_NAME" -C "$(dirname "$AI")" "$(basename "$AI")"
-            gh release upload "$TAG" "/tmp/$TAR_NAME" --repo "$REPO" --clobber
-          done
+          set -euo pipefail
+          # Both Linux jobs build natively. Tauri also stages linuxdeploy
+          # tools as AppImages, so select only this build's exact filename.
+          case "$RUNNER_ARCH" in
+            X64)   ARCH=amd64 ;;
+            ARM64) ARCH=aarch64 ;;
+            *) echo "::error::Unsupported Linux runner architecture: $RUNNER_ARCH"; exit 1 ;;
+          esac
+
+          BUNDLE_DIR="src-tauri/target/release/bundle/appimage"
+          APPIMAGE="SwitchHosts_${TAG#v}_${ARCH}.AppImage"
+          SOURCE="$BUNDLE_DIR/$APPIMAGE"
+          # The updater restores the executable bit from the tar entry.
+          if [[ ! -f "$SOURCE" || ! -s "$SOURCE" || ! -x "$SOURCE" || -L "$SOURCE" ]]; then
+            echo "::error::Expected a non-empty, executable AppImage file (no symlinks): $SOURCE"
+            exit 1
+          fi
+
+          ARCHIVE="$RUNNER_TEMP/$APPIMAGE.tar.gz"
+          tar -czf "$ARCHIVE" -C "$BUNDLE_DIR" "$APPIMAGE"
+          gh release upload "$TAG" "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --clobber
 
   # ── Finalize release after all platform builds complete ───────────
   finalize_release:
