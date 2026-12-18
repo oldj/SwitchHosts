@@ -3899,6 +3899,7 @@ dependencies = [
  "thiserror 2.0.21",
  "time",
  "tokio",
+ "tray-icon",
  "windows-sys 0.101.0",
  "zip",
 ]

@@ -22,7 +22,7 @@ mod window_theme;
 // Reuse the linked window code so the native test registers each AppKit class once.
 #[cfg(all(target_os = "macos", feature = "native-tray-tests"))]
 #[doc(hidden)]
-pub use tray::window as native_tray_window;
+pub use tray::{build_tray_icon as build_native_tray_icon, window as native_tray_window};
 
 // Let the opt-in native harness exercise the production ready gate with a
 // blank window, without bootstrapping storage, helpers, or hosts writes.

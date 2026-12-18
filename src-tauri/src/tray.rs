@@ -46,7 +46,9 @@ type TrayAnchor = Option<window::panel::StatusItemAnchor>;
 static MENU_WORK_AREA: Mutex<Option<objc2_foundation::NSRect>> = Mutex::new(None);
 #[cfg(target_os = "macos")]
 pub(crate) fn remember_menu_work_area(area: Option<objc2_foundation::NSRect>) {
-    *MENU_WORK_AREA.lock().expect("tray menu placement mutex poisoned") = area;
+    *MENU_WORK_AREA
+        .lock()
+        .expect("tray menu placement mutex poisoned") = area;
 }
 #[cfg(not(target_os = "macos"))]
 type TrayAnchor = (PhysicalPosition<f64>, TauriRect);
@@ -126,19 +128,26 @@ pub const MENU_ID_VERSION: &str = "tray-version";
 pub const MENU_ID_TOGGLE_DOCK: &str = "tray-toggle-dock";
 pub const MENU_ID_QUIT: &str = "tray-quit";
 
-const TRAY_MAC_ICON: &[u8] = include_bytes!("../icons/tray-mac.png");
+#[cfg(target_os = "macos")]
+const TRAY_ICON: &[u8] = include_bytes!("../icons/tray-mac.png");
+#[cfg(not(target_os = "macos"))]
 const TRAY_ICON: &[u8] = include_bytes!("../icons/tray.png");
 
 const VERSION_LABEL: &str = env!("SWH_VERSION_LABEL");
 
+#[cfg(target_os = "macos")]
+fn captures_menu_screen(button: MouseButton, state: MouseButtonState) -> bool {
+    // tray-icon opens the context menu on Control-click but reports Left/Down
+    // without modifiers. Remember both possible presses before menu selection.
+    state == MouseButtonState::Down && matches!(button, MouseButton::Left | MouseButton::Right)
+}
+
 /// Build and install the system tray. Called once from `lib.rs::run`
 /// inside the Builder's setup hook, after the main window exists.
 pub fn install_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), tauri::Error> {
-    let icon = load_icon();
     let menu = build_menu(app)?;
 
     let builder = TrayIconBuilder::with_id(TRAY_ID)
-        .icon_templated(icon)
         .menu(&menu)
         .tooltip("SwitchHosts");
 
@@ -159,14 +168,12 @@ pub fn install_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), tauri::Error> 
                 ..
             } = event
             {
-                let left_up =
-                    button == MouseButton::Left && button_state == MouseButtonState::Up;
+                let left_up = button == MouseButton::Left && button_state == MouseButtonState::Up;
                 #[cfg(target_os = "macos")]
-                let menu_open =
-                    button == MouseButton::Right && button_state == MouseButtonState::Down;
+                let capture_screen = captures_menu_screen(button, button_state);
                 #[cfg(not(target_os = "macos"))]
-                let menu_open = false;
-                if !left_up && !menu_open {
+                let capture_screen = false;
+                if !left_up && !capture_screen {
                     return;
                 }
                 #[cfg(target_os = "macos")]
@@ -182,7 +189,7 @@ pub fn install_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), tauri::Error> 
                 #[cfg(not(target_os = "macos"))]
                 let anchor = (position, rect);
                 #[cfg(target_os = "macos")]
-                if menu_open {
+                if capture_screen {
                     // Capture before the native menu opens. Its selection may
                     // arrive after the cursor has moved to another display.
                     remember_menu_work_area(anchor.map(|a| a.work_area));
@@ -192,7 +199,7 @@ pub fn install_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), tauri::Error> 
             }
         });
 
-    builder.build(app)?;
+    build_tray_icon(app, builder)?;
 
     #[cfg(target_os = "macos")]
     install_dismiss_monitors(app);
@@ -270,13 +277,27 @@ fn show_tray_window_from_tray_click<R: Runtime + 'static>(app: &AppHandle<R>, an
     }
 }
 
-fn load_icon() -> Image<'static> {
-    let bytes = if cfg!(target_os = "macos") {
-        TRAY_MAC_ICON
-    } else {
-        TRAY_ICON
-    };
-    Image::from_bytes(bytes).expect("tray icon bytes are bundled at compile time")
+pub fn build_tray_icon<R: Runtime>(
+    app: &AppHandle<R>,
+    builder: TrayIconBuilder<R>,
+) -> tauri::Result<tauri::tray::TrayIcon<R>> {
+    let image = Image::from_bytes(TRAY_ICON)?;
+    #[cfg(target_os = "macos")]
+    {
+        // Keep all 32 pixels of the @2x artwork. Tauri's default conversion
+        // assumes 1x, so tray-icon would enlarge it to the 22 pt height cap.
+        let icon = tray_icon::Icon::from_rgba_with_scale(
+            image.rgba().to_vec(),
+            image.width(),
+            image.height(),
+            2.0,
+        )?;
+        let tray = builder.build(app)?;
+        tray.with_inner_tray_icon(move |inner| inner.set_icon_templated(Some(icon)))??;
+        Ok(tray)
+    }
+    #[cfg(not(target_os = "macos"))]
+    builder.icon_templated(image).build(app)
 }
 
 fn build_menu<R: Runtime>(app: &AppHandle<R>) -> Result<Menu<R>, tauri::Error> {
@@ -803,6 +824,19 @@ fn hide_tray_if_visible<R: Runtime>(app: &AppHandle<R>) {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn menu_screen_is_captured_on_right_click_and_control_click() {
+        use MouseButton::{Left, Middle, Right};
+        use MouseButtonState::{Down, Up};
+
+        assert!(captures_menu_screen(Right, Down));
+        assert!(captures_menu_screen(Left, Down));
+        assert!(!captures_menu_screen(Left, Up));
+        assert!(!captures_menu_screen(Right, Up));
+        assert!(!captures_menu_screen(Middle, Down));
+    }
 
     #[cfg(target_os = "macos")]
     #[test]

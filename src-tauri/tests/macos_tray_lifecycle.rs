@@ -38,7 +38,31 @@ mod native {
         }
     }
 
+    fn check_tray_icon(app: &AppHandle) -> TestResult {
+        let tray =
+            switchhosts_lib::build_native_tray_icon(app, tauri::tray::TrayIconBuilder::new())?;
+        let properties = tray.with_inner_tray_icon(|icon| {
+            let button = icon
+                .ns_status_item()?
+                .button(objc2::MainThreadMarker::new()?)?;
+            let image = button.image()?;
+            Some((image.size(), image.isTemplate()))
+        })?;
+        app.remove_tray_by_id(tray.id());
+        let (size, template) = properties.ok_or("missing status item image")?;
+        check(
+            size == NSSize::new(16.0, 16.0),
+            &format!("expected a 16 pt tray icon, got {size:?}"),
+        )?;
+        check(template, "tray icon must adapt to the menu bar appearance")?;
+        println!("PASS: macOS tray icon is a 16 pt template image");
+        Ok(())
+    }
+
     fn start_cycle(app: &AppHandle, destroyed: Arc<AtomicBool>, cycle: usize) -> TestResult {
+        if cycle == 0 {
+            check_tray_icon(app)?;
+        }
         check(
             app.get_webview_window(tray_window::TRAY_WINDOW_LABEL)
                 .is_none(),

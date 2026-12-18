@@ -56,6 +56,8 @@ axum = { version = "0.8.9", default-features = false, features = ["http1", "toki
 percent-encoding = "2.3.2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
+# Tauri's Image conversion does not carry the menu bar icon's pixel scale.
+tray-icon = { version = "0.27", default-features = false }
 libc = "0.2.191"
 objc2 = "0.6.5"
 objc2-foundation = { version = "0.3.2", features = ["NSGeometry", "objc2-core-foundation"] }
