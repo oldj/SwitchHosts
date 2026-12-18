@@ -44,7 +44,7 @@
     "@mantine/notifications": "^9.9.1",
     "@playwright/test": "^1.66.1",
     "@tabler/icons-react": "3.59.0",
-    "@tauri-apps/api": "~2.12.5",
+    "@tauri-apps/api": "~2.13.0",
     "@tauri-apps/cli": "^2.13.1",
     "@testing-library/react": "^16.3.3",
     "@types/assert": "1.5.11",

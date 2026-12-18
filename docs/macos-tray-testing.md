@@ -10,8 +10,8 @@
 点击图标都可能无法弹出 Hosts 列表小窗；直接调用窗口显示函数的生命周期测试仍会通过。
 上游修复见 [tray-icon #365](https://github.com/tauri-apps/tray-icon/pull/365)。
 
-项目要求 Tauri 至少为 2.12.1，锁定的 `tray-icon 0.25.1` 包含该修复：只在需要弹出菜单
-时临时绑定原生菜单，关闭后解除绑定。验证时除下方窗口矩阵外，还应在 macOS 27 上检查：
+项目要求 Tauri 至少为 2.13.1，锁定的 `tray-icon 0.27.0` 包含该修复。它只在需要弹出菜单
+时临时绑定原生菜单，关闭后解除绑定。除了下方窗口矩阵，还应在 macOS 27 上检查以下行为。
 
 - 左键图标显示 Hosts 列表小窗，右键图标显示菜单。
 - 关闭右键菜单后，左键仍能打开小窗。
@@ -36,7 +36,7 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 cargo test --locked --manifest-path src-tauri/Cargo.toml --features native-tray-tests --test macos_tray_lifecycle
 ```
 
-该测试直接编译生产模块 `src-tauri/src/tray/window.rs`，不复制窗口实现。
+该测试通过 `switchhosts_lib` 复用生产模块 `src-tauri/src/tray/window.rs`，避免重复注册 AppKit 类。
 主窗口场景还通过仅在 `native-tray-tests` 特性下提供的接口调用生产显示门控和菜单分发。
 独立测试应用使用单独的应用标识与内嵌静态页面，不启动 SwitchHosts
 存储、菜单、提权辅助程序或 hosts 写入，也不依赖 Vite 开发服务器。
@@ -144,8 +144,9 @@ renderer ready（或超时回退）的最终显示步骤应用目标位置，并
 | 2026-10-04，Tauri 2.12.1 / tray-icon 0.25.1 | macOS 27.0.1（26A434），arm64，开发构建 | 268 个 Rust 单元测试、27 个结构测试及原生十轮生命周期测试通过 | 真实托盘左/右键、菜单重建及上述跨 Space 手工矩阵待确认 |
 | 2026-11-05，feature/fix-macos-multi-monitor-941（develop 基线 `f04a7420`） | macOS 27.2（26B123），arm64，release；内屏、上方 Dell、左侧 Sidecar，均 2x；Dock 图标显示；独立 Space 设置未记录 | v5.0.3 与 develop：Dell 托盘小窗正确，主窗口回内屏；修复后 Dell 小窗打开主窗口及添加弹层均在 Dell；轻量模式开启、托盘小窗关闭且主窗口未创建时，从内屏图标重建，首次显示在内屏；15 项相关 Rust、26 项前端、类型检查及原生十轮/首次显示测试通过；去掉最终定位时新回归测试按预期失败，恢复后通过 | 未运行全量测试；混合缩放、全屏/跨 Space、右键菜单与最小化后的真实点击未在本轮完整复测 |
 | 2026-11-05，#941 再次审查 | 同上，三屏原生隔离测试，debug 测试构建 | 修复右键菜单选择时鼠标移到其他屏幕导致的错误定位；34 项相关前端、15 项 Rust、类型检查、lint、原生十轮及首次显示/连续请求/取消/超时/最小化/菜单分发检查通过；临时恢复按当前鼠标定位后菜单用例失败，恢复修复后通过 | 未运行全量测试；混合缩放、全屏/跨 Space、真实菜单鼠标键盘操作未在此轮复测 |
+| 2026-12-18，Tauri 2.13.1 / tray-icon 0.27.0 | macOS 27.2.1（26B131），arm64，Rust 1.100.1，debug 测试构建 | 原生窗口连续创建和销毁十轮通过。首次显示、连续请求、超时与取消、最小化恢复、菜单分发和屏幕定位检查均通过 | 未手工验证实际托盘点击、菜单重建、混合缩放及跨 Space 操作 |
 
-本次原生测试还发现并修复了配置顺序问题：`set_floating_panel(true)` 会把之前设置的
+2026-11-05 的原生测试还发现并修复了配置顺序问题。`set_floating_panel(true)` 会把之前设置的
 `PopUpMenu` 层级 101 重置为 Floating 层级 3。现在先设置 floating，再设置最终层级；
 原生测试读取实际层级，原顺序下已确认失败，修复后通过。
 

@@ -3,10 +3,6 @@
 //! identifier. Never starts SwitchHosts storage, helpers, menus or hosts writes.
 
 #[cfg(target_os = "macos")]
-#[path = "../src/tray/window.rs"]
-mod tray_window;
-
-#[cfg(target_os = "macos")]
 #[path = "../src/lifecycle/macos_placement.rs"]
 mod macos_placement;
 
@@ -17,7 +13,6 @@ mod macos_main_window_cases;
 #[cfg(target_os = "macos")]
 mod native {
     use super::macos_placement;
-    use super::tray_window;
     use objc2::{msg_send, rc::Retained, ClassType, MainThreadOnly};
     use objc2_app_kit::{
         NSPanel, NSPopUpMenuWindowLevel, NSScreen, NSView, NSWindow, NSWindowCollectionBehavior,
@@ -29,6 +24,7 @@ mod native {
         atomic::{AtomicBool, Ordering},
         Arc,
     };
+    use switchhosts_lib::native_tray_window as tray_window;
     use tauri::{AppHandle, Manager, RunEvent, WebviewUrl, WindowEvent};
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -291,7 +287,8 @@ mod native {
         });
         let app = tauri::Builder::default()
             .build(tauri::generate_context!(
-                "tests/fixtures/tray/tauri.conf.json"
+                "tests/fixtures/tray/tauri.conf.json",
+                test = true
             ))
             .expect("create isolated native test app");
         let mut completed = 0;

@@ -39,7 +39,7 @@ Bulma aracıyla yapılan değiştirmeler, kaynak dosyalar kaydedildikten sonra d
 ### Ön koşullar
 
 - [Node.js](https://nodejs.org/) 24 LTS
-- [Rust](https://www.rust-lang.org/tools/install) >= 1.90
+- [Rust](https://www.rust-lang.org/tools/install) >= 1.94
 - Tauri sistem bağımlılıkları, bkz. [Tauri Prerequisites](https://v2.tauri.app/start/prerequisites/)
 
 ### Geliştirme

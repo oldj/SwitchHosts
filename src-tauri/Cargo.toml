@@ -4,7 +4,7 @@ version = "5.0.4-beta.1"
 description = "A GUI tool for managing your hosts file."
 authors = ["oldj"]
 edition = "2021"
-rust-version = "1.90"
+rust-version = "1.94"
 # Disambiguate the main app binary from the `swh_helper` bin target so
 # the Tauri bundler / `cargo run` pick the app, not the helper (which
 # would otherwise win alphabetically). See src/bin/swh_helper.rs.
@@ -24,15 +24,15 @@ harness = false
 required-features = ["native-tray-tests"]
 
 [build-dependencies]
-tauri-build = { version = "2.7.6", features = [] }
+tauri-build = { version = "2.8.1", features = [] }
 serde_json = "1.0.157"
 
 [dependencies]
-# Tauri 2.12 uses tray-icon 0.25, which restores left-click forwarding on
-# macOS 27 when a tray menu is attached (tauri-apps/tray-icon#365).
-tauri = { version = "2.12.7", features = ["macos-private-api", "tray-icon", "image-png"] }
+# Keep tray-icon >= 0.25 for left-click forwarding on macOS 27 when a
+# tray menu is attached (tauri-apps/tray-icon#365).
+tauri = { version = "2.13.1", features = ["macos-private-api", "tray-icon", "image-png"] }
 tauri-plugin-autostart = "2.7.0"
-tauri-plugin-dialog = "2.8.4"
+tauri-plugin-dialog = "2.9.0"
 tauri-plugin-log = "2.10.2"
 tauri-plugin-single-instance = "2.5.5"
 tauri-plugin-updater = "2.14.1"

@@ -40,7 +40,7 @@ Find replacements return after saving their source files. Pending find changes a
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) 24 LTS
-- [Rust](https://www.rust-lang.org/tools/install) >= 1.90
+- [Rust](https://www.rust-lang.org/tools/install) >= 1.94
 - Tauri system dependencies, see [Tauri Prerequisites](https://v2.tauri.app/start/prerequisites/)
 
 ### Development

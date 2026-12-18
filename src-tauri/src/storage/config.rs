@@ -273,6 +273,18 @@ impl AppConfig {
 mod tests {
     use super::*;
 
+    fn config_test_path() -> std::path::PathBuf {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        // Concurrent tests can observe the same clock tick on macOS.
+        static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
+        let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
+        std::env::temp_dir().join(format!(
+            "switchhosts-config-test-{}-{id}.json",
+            std::process::id()
+        ))
+    }
+
     #[test]
     fn http_api_port_defaults_for_old_configs_and_rejects_invalid_patches() {
         let mut cfg: AppConfig = serde_json::from_value(json!({ "theme": "dark" })).unwrap();
@@ -299,7 +311,7 @@ mod tests {
 
     #[test]
     fn http_api_port_is_persisted_for_next_launch() {
-        let path = std::env::temp_dir().join(format!("switchhosts-port-{}.json", uuid_for_test()));
+        let path = config_test_path();
         let mut cfg = AppConfig::default();
         cfg.apply_partial(&json!({ "http_api_port": 40761, "http_api_on": true }))
             .unwrap();
@@ -312,7 +324,7 @@ mod tests {
 
     #[test]
     fn invalid_stored_http_api_port_preserves_other_preferences() {
-        let path = std::env::temp_dir().join(format!("switchhosts-port-{}.json", uuid_for_test()));
+        let path = config_test_path();
         for invalid in [
             json!(0),
             json!(65536),
@@ -339,27 +351,9 @@ mod tests {
         std::fs::remove_file(path).unwrap();
     }
 
-    fn uuid_for_test() -> String {
-        format!(
-            "{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        )
-    }
-
     #[test]
     fn load_normalizes_invalid_theme_to_system() {
-        let path = std::env::temp_dir().join(format!(
-            "switchhosts-config-test-{}-{}.json",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
+        let path = config_test_path();
         std::fs::write(&path, r#"{ "theme": "sepia" }"#).unwrap();
 
         let cfg = AppConfig::load(&path);
@@ -370,14 +364,7 @@ mod tests {
 
     #[test]
     fn load_defaults_missing_launch_at_login_to_false() {
-        let path = std::env::temp_dir().join(format!(
-            "switchhosts-config-test-{}-{}.json",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
+        let path = config_test_path();
         std::fs::write(&path, r#"{ "theme": "dark" }"#).unwrap();
 
         let cfg = AppConfig::load(&path);
@@ -476,14 +463,7 @@ mod tests {
 
     #[test]
     fn load_ignores_legacy_auto_download_update() {
-        let path = std::env::temp_dir().join(format!(
-            "switchhosts-config-test-{}-{}.json",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
+        let path = config_test_path();
         std::fs::write(
             &path,
             r#"{ "theme": "dark", "auto_download_update": false }"#,

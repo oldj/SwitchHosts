@@ -34,7 +34,7 @@ use crate::i18n::menu_labels;
 use crate::lifecycle;
 use crate::storage::{AppState, StorageError};
 
-mod window;
+pub mod window;
 pub use window::TRAY_WINDOW_LABEL;
 use window::TRAY_WINDOW_MAX_HEIGHT;
 #[cfg(not(target_os = "macos"))]
@@ -138,8 +138,7 @@ pub fn install_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), tauri::Error> 
     let menu = build_menu(app)?;
 
     let builder = TrayIconBuilder::with_id(TRAY_ID)
-        .icon(icon)
-        .icon_as_template(true)
+        .icon_templated(icon)
         .menu(&menu)
         .tooltip("SwitchHosts");
 
