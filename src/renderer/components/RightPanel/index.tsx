@@ -1,4 +1,4 @@
-import { FolderModeType, IHostsListObject, IOperationResult } from '@common/data'
+import { FolderModeType, IHostsListObject } from '@common/data'
 import { getDomainList, getRefreshTime, mergeRefreshMetadata } from '@common/dns'
 import events from '@common/events'
 import * as hostsFn from '@common/hostsFn'
@@ -16,6 +16,7 @@ import {
 import useOnBroadcast from '@renderer/core/useOnBroadcast'
 import useHostsData from '@renderer/models/useHostsData'
 import useI18n from '@renderer/models/useI18n'
+import useRemoteRefresh from '@renderer/models/useRemoteRefresh'
 import { IconArrowBackUp, IconEdit, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
 import { formatInterval } from '@renderer/utils/formatInterval'
@@ -28,14 +29,13 @@ const RightPanel = () => {
   const { currentHosts, hostsData, setCurrentHosts, isHostsInTrashcan, loadHostsData } =
     useHostsData({ manageDrafts: true })
   const [ruleCount, setRuleCount] = useState<{ id: string; value: number } | null>(null)
-  const [refreshingIds, setRefreshingIds] = useState<Set<string>>(() => new Set())
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false)
   const ruleCountRequestRef = useRef(0)
 
   const hosts = currentHosts
   const type = hosts?.type || 'local'
   const hasContent = !!hosts && (type === 'local' || type === 'remote')
-  const isRefreshing = !!hosts && refreshingIds.has(hosts.id)
+  const { refreshOne, refreshing, refreshingAll } = useRemoteRefresh(hosts?.id)
   const currentRuleCount = ruleCount?.id === hosts?.id ? ruleCount?.value : null
 
   useEffect(() => {
@@ -145,45 +145,6 @@ const RightPanel = () => {
       })
   }
 
-  const onRefresh = () => {
-    if (!hosts || hosts.type !== 'remote' || refreshingIds.has(hosts.id)) return
-    setRefreshingIds((ids) => new Set(ids).add(hosts.id))
-    actions
-      .refreshHosts(hosts.id)
-      .then((r: IOperationResult) => {
-        if (r.data) {
-          setCurrentHosts((current) => mergeRefreshMetadata(current, r.data))
-        }
-        if (r?.success) {
-          showSuccessNotification({
-            title: lang.refresh,
-            message: lang.success,
-          })
-        } else {
-          showErrorNotification({
-            title: lang.refresh,
-            message:
-              r?.code === 'domain_partial' || r?.code === 'domain_failed'
-                ? lang.domain_resolution_incomplete
-                : r?.message || (r?.code ? String(r.code) : lang.fail),
-          })
-        }
-      })
-      .catch((e: unknown) => {
-        showErrorNotification({
-          title: lang.refresh,
-          message: getErrorMessage(e, lang.fail),
-        })
-      })
-      .finally(() =>
-        setRefreshingIds((ids) => {
-          const next = new Set(ids)
-          next.delete(hosts.id)
-          return next
-        }),
-      )
-  }
-
   if (!hosts) {
     // currentHosts === null is the convention for "System Hosts is selected"
     // (see LeftPanel/SystemHostsItem.tsx).
@@ -284,9 +245,15 @@ const RightPanel = () => {
                 size="compact-sm"
                 variant="light"
                 leftSection={<IconRefresh size={14} stroke={1.5} />}
-                loading={isRefreshing}
-                disabled={isRefreshing}
-                onClick={onRefresh}
+                loading={refreshing}
+                disabled={refreshing || refreshingAll}
+                data-draft-action="preserve"
+                onClick={() =>
+                  void refreshOne(hosts, {
+                    onData: (item) =>
+                      setCurrentHosts((current) => mergeRefreshMetadata(current, item)),
+                  })
+                }
                 className={styles.refresh_btn}
               >
                 {lang.refresh}

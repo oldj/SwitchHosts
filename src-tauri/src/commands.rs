@@ -1364,7 +1364,9 @@ pub async fn refresh_all_remote_hosts<R: Runtime>(
     _args: Args,
 ) -> Result<Value, String> {
     state.require_data_dir_usable().map_err(|e| e.to_string())?;
-    let results = refresh::refresh_all(&app, state.inner()).await;
+    let results = refresh::refresh_all(&app, state.inner())
+        .await
+        .map_err(|e| e.to_string())?;
     let payload: Vec<Value> = results
         .into_iter()
         .map(|(id, outcome)| match outcome {

@@ -180,6 +180,20 @@
   }
 
   const searchParams = new URLSearchParams(window.location.search)
+  if (searchParams.has('e2eNarrowSidebar')) configs.left_panel_width = 100
+  if (searchParams.has('e2eNoRemote')) {
+    state.list = state.list.filter((item) => item.type !== 'remote')
+  }
+  if (searchParams.has('e2eNestedRemote')) {
+    state.list.find((item) => item.type === 'folder').children.push({
+      id: 'nested-dns',
+      type: 'remote',
+      source: 'domain',
+      domains: ['nested.test'],
+      title: 'Nested DNS',
+      on: false,
+    })
+  }
   if (searchParams.get('e2eLegacyInterval') === 'true') {
     state.list.find((item) => item.id === 'remote-blocklist').refresh_interval = 90
   }
@@ -346,6 +360,11 @@
   }
 
   const refreshRemote = (id) => {
+    if (state.nextRefreshResult) {
+      const result = state.nextRefreshResult
+      state.nextRefreshResult = null
+      return clone(result)
+    }
     const item = flatten(state.list).find((item) => item.id === id)
     if (!item || item.type !== 'remote') {
       return { success: false, message: 'Remote hosts entry not found' }
@@ -396,6 +415,7 @@
       dispatchEvent('hosts_refreshed', { _args: [clone(item)] })
       return {
         success: item.domain_refresh_status === 'complete',
+        changed: true,
         ...(item.domain_refresh_status !== 'complete'
           ? {
               code: `domain_${item.domain_refresh_status}`,
@@ -412,6 +432,7 @@
 
     return {
       success: true,
+      changed: false,
       data: {
         last_refresh: item.last_refresh,
         last_refresh_ms: item.last_refresh_ms,
@@ -865,12 +886,11 @@
         case 'delete_apply_history_item':
           state.history = state.history.filter((item) => item.id !== params[0])
           return true
+        case 'refresh_all_remote_hosts':
+          return flatten(state.list)
+            .filter((entry) => entry.type === 'remote')
+            .map(({ id }) => ({ id, ...refreshRemote(id) }))
         case 'refresh_remote_hosts':
-          if (state.nextRefreshResult) {
-            const result = state.nextRefreshResult
-            state.nextRefreshResult = null
-            return clone(result)
-          }
           return refreshRemote(params[0])
         case 'get_data_dir_status':
           return { recovery: null, default_dir: '/Users/e2e/.SwitchHosts' }

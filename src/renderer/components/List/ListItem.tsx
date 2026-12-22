@@ -6,16 +6,16 @@
 import { IHostsListObject } from '@common/data'
 import events from '@common/events'
 import { IMenuItemOption } from '@common/types'
-import { ActionIcon } from '@mantine/core'
+import { ActionIcon, Tooltip } from '@mantine/core'
 import ItemIcon from '@renderer/components/ItemIcon'
 import SwitchButton from '@renderer/components/SwitchButton'
 import { actions, agent } from '@renderer/core/agent'
 import { PopupMenu } from '@renderer/core/PopupMenu'
-import { getErrorMessage, showErrorNotification } from '@renderer/core/notify'
 import useOnBroadcast from '@renderer/core/useOnBroadcast'
 import useHostsData from '@renderer/models/useHostsData'
 import useI18n from '@renderer/models/useI18n'
-import { IconEdit } from '@tabler/icons-react'
+import useRemoteRefresh from '@renderer/models/useRemoteRefresh'
+import { IconEdit, IconRefresh } from '@tabler/icons-react'
 import clsx from 'clsx'
 import React, { useEffect, useRef, useState } from 'react'
 import scrollIntoView from 'smooth-scroll-into-view-if-needed'
@@ -33,8 +33,7 @@ const ListItem = (props: Props) => {
   const { currentHosts, setCurrentHosts, applicationRecovery } = useHostsData()
   const [isOn, setIsOn] = useState(data.on)
   const el = useRef<HTMLDivElement>(null)
-  // const [item_height, setItemHeight] = useState(0)
-  const refToastRefresh = useRef<string | null>(null)
+  const { refreshOne, refreshing, refreshingAll } = useRemoteRefresh(data.id)
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mirror prop into local optimistic state
@@ -109,35 +108,8 @@ const ListItem = (props: Props) => {
           },
           {
             label: lang.refresh,
-            async click() {
-              refToastRefresh.current = `${Date.now()}`
-
-              actions
-                .refreshHosts(data.id)
-                .then((r) => {
-                  if (!r.success) {
-                    showErrorNotification({
-                      title: lang.refresh,
-                      message:
-                        r.code === 'domain_partial' || r.code === 'domain_failed'
-                          ? lang.domain_resolution_incomplete
-                          : r.message || r.code || lang.fail,
-                    })
-                    return
-                  }
-                })
-                .catch((e) => {
-                  showErrorNotification({
-                    title: lang.refresh,
-                    message: getErrorMessage(e, lang.fail),
-                  })
-                })
-                .finally(() => {
-                  if (refToastRefresh.current) {
-                    refToastRefresh.current = null
-                  }
-                })
-            },
+            enabled: !refreshing && !refreshingAll,
+            click: () => void refreshOne(data),
           },
           {
             type: 'separator',
@@ -191,6 +163,26 @@ const ListItem = (props: Props) => {
       <div className={styles.status}>
         {data.is_sys ? null : (
           <>
+            {data.type === 'remote' && !isTray && (
+              <Tooltip label={lang.refresh} withArrow>
+                <ActionIcon
+                  className={clsx(styles.refresh, refreshing && styles.refreshing)}
+                  variant="subtle"
+                  size={24}
+                  aria-label={`${lang.refresh} ${title}`}
+                  data-draft-action="preserve"
+                  disabled={refreshing || refreshingAll}
+                  loading={refreshing}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    void refreshOne(data)
+                  }}
+                >
+                  <IconRefresh size={16} stroke={1.5} />
+                </ActionIcon>
+              </Tooltip>
+            )}
             <div className={styles.edit}>
               <ActionIcon
                 variant="subtle"

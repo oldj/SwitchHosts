@@ -1,6 +1,7 @@
 .root {
   display: flex;
   width: 100%;
+  container-type: inline-size;
   min-width: 0;
 
   &.selected:not(.isTray):hover {
@@ -82,4 +83,35 @@
 .children {
   overflow: hidden;
   transition: 0.3s;
+}
+
+.root .refresh {
+  color: var(--swh-hosts-selected-color);
+}
+
+// Keep the button in the tab order without reserving space in idle rows.
+:global([data-hovered='0']) .root .refresh:not(:focus-visible):not(.refreshing) {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// Keep the switch reachable when the panel is narrow or the row deeply nested.
+// The native context menu still offers both actions.
+@container (max-width: 115px) {
+  .root.selected:not(.isTray):hover .refresh + .edit {
+    display: none;
+  }
+}
+
+@container (max-width: 80px) {
+  .status {
+    gap: 2px;
+  }
+}
+
+@container (max-width: 54px) {
+  .root .refresh {
+    display: none;
+  }
 }

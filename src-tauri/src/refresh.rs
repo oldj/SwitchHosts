@@ -366,16 +366,9 @@ fn commit_refresh(
 pub async fn refresh_all<R: Runtime>(
     app: &AppHandle<R>,
     state: &AppState,
-) -> Vec<(String, Result<RefreshOutcome, RefreshError>)> {
-    let manifest = match state.read_manifest() {
-        Ok(m) => m,
-        Err(e) => {
-            log::warn!("manifest load failed: {e}");
-            return Vec::new();
-        }
-    };
-    let ids = collect_remote_ids(&manifest.root);
-    refresh_many(app, state, ids).await
+) -> Result<Vec<(String, Result<RefreshOutcome, RefreshError>)>, crate::storage::StorageError> {
+    let ids = collect_remote_ids(&state.read_manifest()?.root);
+    Ok(refresh_many(app, state, ids).await)
 }
 
 async fn refresh_many<R: Runtime>(
@@ -491,8 +484,10 @@ pub fn start_background_scanner<R: Runtime>(app: AppHandle<R>) -> Arc<AtomicBool
         tokio::time::sleep(Duration::from_secs(5)).await;
         if should_refresh_all_on_startup(&app) {
             let state_guard = app.state::<AppState>();
-            let results = refresh_all(&app, state_guard.inner()).await;
-            log_refresh_errors(&results);
+            match refresh_all(&app, state_guard.inner()).await {
+                Ok(results) => log_refresh_errors(&results),
+                Err(e) => log::warn!("manifest load failed: {e}"),
+            }
             let _ = app.emit("reload_list", json!({ "_args": [] }));
             tokio::time::sleep(SCAN_INTERVAL).await;
             if stop_for_task.load(Ordering::Relaxed) {

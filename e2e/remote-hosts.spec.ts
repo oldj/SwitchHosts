@@ -164,7 +164,7 @@ test.describe('remote hosts', () => {
     await showRightPanel(page)
     await expect(page.getByText('2026-05-08 10:00:00')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Refresh' }).click()
+    await page.getByRole('button', { name: 'Refresh', exact: true }).click()
 
     await expect(page.getByText('2026-05-08 12:00:00')).toBeVisible()
     await expect
@@ -366,7 +366,7 @@ test.describe('remote hosts', () => {
     await page.locator('[data-id="remote-blocklist"]').click()
     await showRightPanel(page)
     await expect(page.getByText('2026-05-08 10:00:00')).toBeVisible()
-    await page.getByRole('button', { name: 'Refresh' }).click()
+    await page.getByRole('button', { name: 'Refresh', exact: true }).click()
 
     await expect(page.getByText('2026-05-08 10:00:00')).toBeVisible()
     await expect(page.getByText('2026-05-08 12:00:00')).toHaveCount(0)

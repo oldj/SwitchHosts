@@ -3,11 +3,10 @@
  * @homepage: https://oldj.net
  */
 
-import { FolderModeType, HostsType, IHostsListObject, IOperationResult } from '@common/data'
+import { FolderModeType, HostsType, IHostsListObject } from '@common/data'
 import {
   dnsProviderLabel,
   getDomainList,
-  getDomainResults,
   getRefreshTarget,
   getRefreshTime,
   MAX_DOMAINS,
@@ -34,12 +33,8 @@ import DomainResolutionResults from '@renderer/components/DomainResolutionResult
 import ItemIcon from '@renderer/components/ItemIcon'
 import SideDrawer from '@renderer/components/SideDrawer'
 import Transfer from '@renderer/components/Transfer'
-import { actions, agent } from '@renderer/core/agent'
-import {
-  getErrorMessage,
-  showErrorNotification,
-  showSuccessNotification,
-} from '@renderer/core/notify'
+import { agent } from '@renderer/core/agent'
+import { showErrorNotification, showSuccessNotification } from '@renderer/core/notify'
 import useOnBroadcast from '@renderer/core/useOnBroadcast'
 import {
   customIntervalUnits,
@@ -53,6 +48,7 @@ import { v4 as uuidv4 } from 'uuid'
 import useHostsData from '../models/useHostsData'
 import useConfigs from '../models/useConfigs'
 import useI18n from '../models/useI18n'
+import useRemoteRefresh from '../models/useRemoteRefresh'
 import styles from './EditHostsInfo.module.scss'
 
 const refreshPresets = [0, 60, 300, 900, 3600, 86400, 604800]
@@ -77,7 +73,6 @@ const EditHostsInfo = () => {
   const domainInputId = useId()
   const intervalInputRef = useRef<HTMLInputElement>(null)
   const lineNumbersRef = useRef<HTMLDivElement>(null)
-  const refreshRequestRef = useRef(0)
   const editorSessionRef = useRef(0)
   const domainDraftInitializedRef = useRef(false)
   const savePendingRef = useRef<number | null>(null)
@@ -126,7 +121,7 @@ const EditHostsInfo = () => {
   }
   const [isShow, setIsShow] = useState(false)
   const [isAdd, setIsAdd] = useState(true)
-  const [isRefreshing, setIsRefreshing] = useState(false)
+  const { refreshOne, refreshing, refreshingAll } = useRemoteRefresh(hosts?.id)
   const urlChanged = !hosts || !savedRefreshTarget || getRefreshTarget(hosts) !== savedRefreshTarget
   const domainsChanged =
     !savedDomainSource ||
@@ -159,14 +154,11 @@ const EditHostsInfo = () => {
     setCustomInterval(null)
     setValidateInterval(false)
     setValidateDomains(false)
-    refreshRequestRef.current += 1
-    setIsRefreshing(false)
     if (lineNumbersRef.current) lineNumbersRef.current.scrollTop = 0
   }
 
   const onCancel = () => {
     editorSessionRef.current += 1
-    refreshRequestRef.current += 1
     setIsSaving(false)
     setHosts(null)
     setIsShow(false)
@@ -174,46 +166,6 @@ const EditHostsInfo = () => {
 
   const updateRefreshMetadata = (item: IHostsListObject, id: string) => {
     setHosts((current) => (current?.id === id ? mergeRefreshMetadata(current, item) : current))
-  }
-
-  const refreshHosts = async (id: string, isDomain = true) => {
-    try {
-      const result: IOperationResult = await actions.refreshHosts(id)
-      // Partial and failed batches also return metadata for each domain.
-      if (result.data) updateRefreshMetadata(result.data, id)
-      if (
-        !result.success ||
-        (isDomain &&
-          (result.data?.domain_refresh_status === 'partial' ||
-            result.data?.domain_refresh_status === 'failed'))
-      ) {
-        showErrorNotification({
-          title: isDomain ? lang.domain_results : lang.refresh,
-          message:
-            result.code === 'domain_partial' || result.code === 'domain_failed'
-              ? lang.domain_resolution_incomplete
-              : result.message || lang.fail,
-        })
-      } else {
-        const results = isDomain && result.data ? getDomainResults(result.data) : []
-        showSuccessNotification({
-          title: isDomain ? lang.domain_results : lang.refresh,
-          message: results?.length
-            ? i18n.trans(
-                'domain_result_summary',
-                ['resolved', 'stale', 'failed'].map((status) =>
-                  String(results.filter((item) => item.status === status).length),
-                ),
-              )
-            : lang.success,
-        })
-      }
-    } catch (error) {
-      showErrorNotification({
-        title: lang.refresh,
-        message: getErrorMessage(error, lang.fail),
-      })
-    }
   }
 
   const onSave = async (session: number) => {
@@ -346,7 +298,8 @@ const EditHostsInfo = () => {
       }
       showSuccessNotification({ title: lang.domain_config_saved, message: messages.join(' · ') })
     }
-    if (refreshId) void refreshHosts(refreshId)
+    if (refreshId)
+      void refreshOne({ id: refreshId, title: data.title }, { domain: true, afterSave: true })
     if (session === editorSessionRef.current) setIsShow(false)
   }
 
@@ -648,15 +601,15 @@ const EditHostsInfo = () => {
               <Button
                 size={source === 'domain' ? 'compact-sm' : 'sm'}
                 variant="subtle"
-                loading={isRefreshing}
-                disabled={isRefreshing || (source === 'domain' ? domainsChanged : urlChanged)}
+                loading={refreshing}
+                disabled={
+                  refreshing || refreshingAll || (source === 'domain' ? domainsChanged : urlChanged)
+                }
                 onClick={() => {
                   if (!hosts) return
-
-                  const request = ++refreshRequestRef.current
-                  setIsRefreshing(true)
-                  void refreshHosts(hosts.id, source === 'domain').finally(() => {
-                    if (request === refreshRequestRef.current) setIsRefreshing(false)
+                  void refreshOne(hosts, {
+                    domain: source === 'domain',
+                    onData: (item) => updateRefreshMetadata(item, hosts.id),
                   })
                 }}
               >

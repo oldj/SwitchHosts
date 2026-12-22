@@ -126,7 +126,7 @@ const AppRoot = () => {
   return (
     <DirectionProvider>
       <MantineProvider theme={theme} forceColorScheme={resolvedTheme}>
-        <Notifications position="top-center" />
+        <Notifications position="top-center" notificationMaxHeight={500} />
         <PageWrapper>
           <RouterProvider router={router} />
         </PageWrapper>

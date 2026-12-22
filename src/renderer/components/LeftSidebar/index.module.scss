@@ -6,7 +6,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  --sidebar-gap: 20px;
   padding-bottom: 24px;
+  overflow-y: auto;
+  scroll-padding-block: 4px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (max-height: 320px) {
+    --sidebar-gap: 6px;
+    padding-bottom: 8px;
+  }
   @include common.win-drag;
 
   button {
@@ -26,5 +39,17 @@
 }
 
 .spacer {
-  flex: 1;
+  flex: 1 0 var(--sidebar-gap);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinning {
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(-360deg);
+  }
 }

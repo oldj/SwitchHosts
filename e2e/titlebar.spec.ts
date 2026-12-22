@@ -64,7 +64,7 @@ test.describe('title bar', () => {
     await expect(brand).toContainText('SwitchHosts')
 
     const logo = page.getByTestId('titlebar-logo')
-    const hostsButton = page.getByLabel('Hosts')
+    const hostsButton = page.getByLabel('Hosts', { exact: true })
     await expect(logo).toBeVisible()
     await expect(hostsButton).toBeVisible()
 

@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
   configs: { dns_provider: 'alidns' },
   showSuccessNotification: vi.fn(),
   showErrorNotification: vi.fn(),
+  showRefreshFailure: vi.fn(),
 }))
 
 vi.mock('@renderer/core/agent', () => ({
@@ -33,6 +34,10 @@ vi.mock('@renderer/core/useOnBroadcast', () => ({
   },
 }))
 
+vi.mock('@renderer/components/RefreshFailureNotice', () => ({
+  dismissRefreshFailure: vi.fn(),
+  showRefreshFailure: mocks.showRefreshFailure,
+}))
 vi.mock('@renderer/core/notify', () => ({
   getErrorMessage: (error: Error, fallback: string) => error.message || fallback,
   showErrorNotification: mocks.showErrorNotification,
@@ -128,6 +133,7 @@ beforeEach(() => {
   mocks.actions.refreshHosts.mockReset().mockResolvedValue({ success: true, data: {} })
   mocks.broadcast.mockClear()
   mocks.showErrorNotification.mockClear()
+  mocks.showRefreshFailure.mockClear()
   mocks.showSuccessNotification.mockClear()
 })
 
@@ -789,10 +795,9 @@ describe('EditHostsInfo domain source', () => {
     expect(screen.getByText('Last success: 2026-10-01 20:00:00')).toBeTruthy()
     expect(screen.getByText('timeout')).toBeTruthy()
     expect(mocks.showSuccessNotification).not.toHaveBeenCalled()
-    expect(mocks.showErrorNotification).toHaveBeenCalledWith({
-      title: 'Resolution results',
-      message: 'Some domains could not be resolved. Check the resolution results.',
-    })
+    expect(mocks.showRefreshFailure).toHaveBeenCalledWith('d1', [
+      expect.objectContaining({ code: 'domain_partial' }),
+    ])
   })
 
   it('preserves unsaved input when a background refresh reports new metadata', async () => {
