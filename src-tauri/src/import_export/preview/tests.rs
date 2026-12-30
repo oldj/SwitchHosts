@@ -398,6 +398,33 @@ fn v4_missing_content_collection_is_not_treated_as_an_empty_record() {
 }
 
 #[test]
+fn v4_remote_only_config_without_content_collection_is_importable() {
+    let data = json!({"version":[4,2,0,6119],"data":{"list":{"tree":[
+        {"id":"never","type":"remote","url":"file://C:/hosts/a.hosts","content":"",
+         "include":[],"refresh_interval":3600,"last_refresh":null,"last_refresh_ms":null},
+        {"id":"stamped","type":"remote","url":"https://example.test/hosts",
+         "last_refresh":"2022-01-06 14:46:57","last_refresh_ms":1641476817178_u64}
+    ]}}});
+    let draft = parse(&serde_json::to_vec(&data).unwrap()).unwrap();
+    assert_eq!(draft.contents["never"], "");
+    assert!(draft.root[0].get("last_refresh").is_none());
+    assert!(draft.root[0].get("last_refresh_ms").is_none());
+    assert_eq!(draft.root[0]["url"], "file://C:/hosts/a.hosts");
+    assert_eq!(draft.root[1]["last_refresh"], "2022-01-06 14:46:57");
+
+    // Content that cannot be fetched again must still be present.
+    for (field, value) in [("type", json!("local")), ("url", json!(""))] {
+        let mut damaged = data.clone();
+        damaged["data"]["list"]["tree"][0][field] = value;
+        assert!(parse(&serde_json::to_vec(&damaged).unwrap()).is_err());
+    }
+    // Null is only accepted for refresh times.
+    let mut damaged = data.clone();
+    damaged["data"]["list"]["tree"][1]["url"] = json!(null);
+    assert!(parse(&serde_json::to_vec(&damaged).unwrap()).is_err());
+}
+
+#[test]
 fn group_reference_depth_limit_does_not_depend_on_node_order() {
     for depth in [60, 61] {
         let mut root = vec![json!({"id":"g0","type":"group","include":[]})];

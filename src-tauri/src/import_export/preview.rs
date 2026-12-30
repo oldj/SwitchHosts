@@ -133,10 +133,16 @@ pub fn parse(bytes: &[u8]) -> Result<Draft, ImportError> {
                     // a missing collection cannot establish that their content
                     // was exported at all. Do not turn a truncated backup into
                     // empty files, especially for replacement imports.
+                    // Remote nodes with a URL are exempt: their content is
+                    // only a cache that the next refresh fills in again, so
+                    // hand-written subscription lists may leave it out.
                     let mut nodes = Vec::new();
                     flatten(&tree, &mut nodes);
                     if nodes.iter().any(|node| {
+                        let refetchable = kind(node) == "remote"
+                            && node["url"].as_str().is_some_and(|url| !url.is_empty());
                         ["local", "remote"].contains(&kind(node))
+                            && !refetchable
                             && node["id"] != "0"
                             && node["id"] != 0
                             && node["is_sys"] != true
@@ -296,6 +302,16 @@ fn normalize(
         for field in ["where", "content", "is_sys", "isSys", "contentFile"] {
             node.remove(field);
         }
+        // Legacy backups write null for a remote that was never refreshed.
+        // That means the same as leaving the field out.
+        const REFRESH_TIMES: [&str; 4] = [
+            "last_refresh",
+            "last_refresh_ms",
+            "last_attempt",
+            "last_attempt_ms",
+        ];
+        let never_refreshed = |key: &str| REFRESH_TIMES.contains(&key) && raw[key].is_null();
+        node.retain(|key, _| !never_refreshed(key));
         if raw.get("title").is_some_and(|v| !v.is_string()) {
             return Err(invalid("invalid_data"));
         }
@@ -306,7 +322,7 @@ fn normalize(
             "last_attempt",
             "domain_refresh_status",
         ] {
-            if raw.get(key).is_some_and(|v| !v.is_string()) {
+            if node.get(key).is_some_and(|v| !v.is_string()) {
                 return Err(invalid("invalid_data"));
             }
         }
@@ -316,7 +332,7 @@ fn normalize(
             "last_attempt_ms",
             "folder_mode",
         ] {
-            if raw.get(key).is_some_and(|v| v.as_u64().is_none()) {
+            if node.get(key).is_some_and(|v| v.as_u64().is_none()) {
                 return Err(invalid("invalid_data"));
             }
         }
