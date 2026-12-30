@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import events from '@common/events'
+import { findItemById } from '@common/hostsFn'
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -42,6 +43,7 @@ const mocks = vi.hoisted(() => ({
   applyList: vi.fn(),
   reapplySavedList: vi.fn(),
   applicationRecovery: null as any,
+  currentHosts: null as any,
   showErrorNotification: vi.fn(),
 }))
 
@@ -103,7 +105,7 @@ vi.mock('@renderer/models/useHostsData', () => ({
     applyList: mocks.applyList,
     reapplySavedList: mocks.reapplySavedList,
     applicationRecovery: mocks.applicationRecovery,
-    currentHosts: null,
+    currentHosts: mocks.currentHosts,
     setCurrentHosts: mocks.setCurrentHosts,
   }),
 }))
@@ -158,6 +160,7 @@ describe('List tray synchronization', () => {
     mocks.applyList.mockReset().mockResolvedValue(true)
     mocks.reapplySavedList.mockReset().mockResolvedValue(true)
     mocks.applicationRecovery = null
+    mocks.currentHosts = null
     mocks.showErrorNotification.mockReset()
 
     mocks.actions.getContentOfList.mockResolvedValue('10.0.0.8 api.local\n')
@@ -243,6 +246,62 @@ describe('List tray synchronization', () => {
       message: 'Corrupt trashcan',
     })
     expect(mocks.loadHostsData).not.toHaveBeenCalled()
+    expect(mocks.setCurrentHosts).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['the folder', 'folder'],
+    ['an entry inside it', 'child-b'],
+    ['an entry in a nested folder', 'grandchild'],
+  ])('selects the entry after a trashed folder while viewing %s', async (_, currentId) => {
+    const next = { id: 'next', title: 'Next', type: 'local' }
+    const list = [
+      { id: 'previous', title: 'Previous', type: 'local' },
+      {
+        id: 'folder',
+        title: 'Folder',
+        type: 'folder',
+        children: [
+          {
+            id: 'nested',
+            title: 'Nested',
+            type: 'folder',
+            children: [{ id: 'grandchild', title: 'Grandchild', type: 'local' }],
+          },
+          { id: 'child-b', title: 'Child B', type: 'local' },
+        ],
+      },
+      next,
+    ]
+    mocks.hostsData = { ...mocks.hostsData, list }
+    mocks.currentHosts = findItemById(list as any, currentId)
+    render(<List />)
+    await act(async () => {
+      await latestHandler(events.move_to_trashcan)(['folder'])
+    })
+    expect(mocks.setCurrentHosts).toHaveBeenCalledTimes(1)
+    expect(mocks.setCurrentHosts).toHaveBeenCalledWith(next)
+  })
+
+  it('keeps the current entry when an unrelated folder is trashed', async () => {
+    const current = { id: 'current', title: 'Current', type: 'local' }
+    mocks.hostsData = {
+      ...mocks.hostsData,
+      list: [
+        current,
+        {
+          id: 'folder',
+          title: 'Folder',
+          type: 'folder',
+          children: [{ id: 'child', title: 'Child', type: 'local' }],
+        },
+      ],
+    }
+    mocks.currentHosts = current
+    render(<List />)
+    await act(async () => {
+      await latestHandler(events.move_to_trashcan)(['folder'])
+    })
     expect(mocks.setCurrentHosts).not.toHaveBeenCalled()
   })
 

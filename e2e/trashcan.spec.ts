@@ -88,6 +88,16 @@ test.describe('trashcan', () => {
     await expect(page.locator('[data-id="local-dev"]')).toContainText('Development')
   })
 
+  test('selects the entry after a trashed folder instead of one inside it', async ({ page }) => {
+    await page.locator('[data-id="folder-single"]').click()
+    await showRightPanel(page)
+    await page.getByRole('button', { name: 'Edit' }).click()
+    await page.getByRole('button', { name: 'Move to Trashcan' }).click()
+
+    await expect(page.locator('[data-id="folder-single"]')).toHaveCount(0)
+    await expect(page.getByTestId('right-panel-title')).toHaveText('Multiple Choice Folder')
+  })
+
   test('permanently deletes a trashcan item from the details panel', async ({ page }) => {
     await moveLocalDevToTrashcan(page)
     await clearMockCalls(page)

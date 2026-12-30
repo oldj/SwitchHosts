@@ -129,9 +129,12 @@ const List = (props: Props) => {
         await actions.moveManyToTrashcan(ids)
         await loadHostsData()
 
-        if (currentHosts && ids.includes(currentHosts.id)) {
+        // Trashing a folder takes everything inside it along.
+        const trashed = flatten(hostsData.list).filter((i) => ids.includes(i.id))
+        const trashedIds = new Set(flatten(trashed).map((i) => i.id))
+        if (currentHosts && trashedIds.has(currentHosts.id)) {
           // 选中删除指定节点后的兄弟节点
-          const nextItem = getNextSelectedItem(hostsData.list, (i) => ids.includes(i.id))
+          const nextItem = getNextSelectedItem(hostsData.list, (i) => trashedIds.has(i.id))
           setCurrentHosts(nextItem || null)
           setSelectedIds(nextItem ? [nextItem.id] : [])
         }
