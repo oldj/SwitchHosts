@@ -293,8 +293,8 @@ fn is_folder(node: &Value) -> bool {
 
 /// Cascade `on` to every descendant of a folder. Single-choice folders
 /// are left alone — their children are mutually exclusive by definition.
-fn switch_folder_child(node: &mut Value, on: bool) {
-    if !is_folder(node) || folder_mode(node) == Some(1) {
+fn switch_folder_child(node: &mut Value, on: bool, default_choice_mode: u64) {
+    if !is_folder(node) || folder_mode(node).unwrap_or(default_choice_mode) == 1 {
         return;
     }
     let Some(children) = node_children_mut(node) else {
@@ -302,14 +302,19 @@ fn switch_folder_child(node: &mut Value, on: bool) {
     };
     for child in children.iter_mut() {
         set_node_on(child, on);
-        switch_folder_child(child, on);
+        switch_folder_child(child, on, default_choice_mode);
     }
 }
 
 /// Walk up from `path`, keeping each ancestor folder's `on` in sync:
 /// turning a child off turns the parent off; turning one on marks the
 /// parent on only once every sibling is on.
-fn switch_item_parent_is_on(root: &mut Vec<Value>, path: &[usize], on: bool) {
+fn switch_item_parent_is_on(
+    root: &mut Vec<Value>,
+    path: &[usize],
+    on: bool,
+    default_choice_mode: u64,
+) {
     if path.len() < 2 {
         return; // top-level node: no parent to reconcile
     }
@@ -318,7 +323,7 @@ fn switch_item_parent_is_on(root: &mut Vec<Value>, path: &[usize], on: bool) {
         let Some(parent) = node_at_mut(root, parent_path) else {
             return;
         };
-        if folder_mode(parent) == Some(1) {
+        if folder_mode(parent).unwrap_or(default_choice_mode) == 1 {
             return;
         }
         if !on {
@@ -334,7 +339,7 @@ fn switch_item_parent_is_on(root: &mut Vec<Value>, path: &[usize], on: bool) {
             set_node_on(parent, all_on);
         }
     }
-    switch_item_parent_is_on(root, parent_path, on);
+    switch_item_parent_is_on(root, parent_path, on, default_choice_mode);
 }
 
 /// Set `id`'s on-state and apply the same folder/choice-mode rules the
@@ -361,10 +366,10 @@ pub fn set_on_state_of_item(
     let in_top_level = path.len() == 1;
     if multi_chose_folder_switch_all {
         if let Some(node) = node_at_mut(root, &path) {
-            switch_folder_child(node, on);
+            switch_folder_child(node, on, default_choice_mode);
         }
         if !in_top_level {
-            switch_item_parent_is_on(root, &path, on);
+            switch_item_parent_is_on(root, &path, on, default_choice_mode);
         }
     }
 
@@ -384,7 +389,7 @@ pub fn set_on_state_of_item(
             }
             set_node_on(node, false);
             if multi_chose_folder_switch_all {
-                switch_folder_child(node, false);
+                switch_folder_child(node, false, default_choice_mode);
             }
         }
         return;
@@ -410,7 +415,7 @@ pub fn set_on_state_of_item(
         }
         set_node_on(child, false);
         if multi_chose_folder_switch_all {
-            switch_folder_child(child, false);
+            switch_folder_child(child, false, default_choice_mode);
         }
     }
 }
@@ -629,6 +634,78 @@ mod tests {
         set_on_state_of_item(&mut root, "c1", false, 2, true);
         assert!(!on_of(&root, "c1"));
         assert!(on_of(&root, "f"));
+    }
+
+    #[test]
+    fn inheriting_single_choice_folder_does_not_cascade_or_reconcile() {
+        // Turning on a folder whose mode is 0 (inherit) under global single-choice
+        // must not switch all children on.
+        let mut root = vec![folder(
+            "f",
+            false,
+            0,
+            vec![leaf("c1", false), leaf("c2", false)],
+        )];
+        set_on_state_of_item(&mut root, "f", true, 1, true);
+        assert!(on_of(&root, "f"));
+        assert!(!on_of(&root, "c1"));
+        assert!(!on_of(&root, "c2"));
+
+        // Turning on a sibling inside an inheriting single-choice folder must
+        // not mark the parent on.
+        let mut root = vec![folder_no_mode(
+            "f",
+            false,
+            vec![leaf("c1", true), leaf("c2", false)],
+        )];
+        set_on_state_of_item(&mut root, "c2", true, 1, true);
+        assert!(!on_of(&root, "f"));
+        assert!(!on_of(&root, "c1"));
+        assert!(on_of(&root, "c2"));
+
+        // Turning off the active child inside an inheriting single-choice folder
+        // must not turn the parent off.
+        let mut root = vec![folder(
+            "f",
+            true,
+            0,
+            vec![leaf("c1", true), leaf("c2", false)],
+        )];
+        set_on_state_of_item(&mut root, "c1", false, 1, true);
+        assert!(on_of(&root, "f"));
+        assert!(!on_of(&root, "c1"));
+        assert!(!on_of(&root, "c2"));
+
+        // Explicit multi-choice folder (mode 2) still cascades under global single-choice.
+        let mut root = vec![folder(
+            "f",
+            false,
+            2,
+            vec![leaf("c1", false), leaf("c2", false)],
+        )];
+        set_on_state_of_item(&mut root, "f", true, 1, true);
+        assert!(on_of(&root, "f"));
+        assert!(on_of(&root, "c1"));
+        assert!(on_of(&root, "c2"));
+
+        // Cascading through a multi-choice ancestor must stop at a nested
+        // inheriting single-choice folder.
+        let mut root = vec![folder(
+            "outer",
+            false,
+            2,
+            vec![folder(
+                "inner",
+                false,
+                0,
+                vec![leaf("c1", false), leaf("c2", false)],
+            )],
+        )];
+        set_on_state_of_item(&mut root, "outer", true, 1, true);
+        assert!(on_of(&root, "outer"));
+        assert!(on_of(&root, "inner"));
+        assert!(!on_of(&root, "c1"));
+        assert!(!on_of(&root, "c2"));
     }
 
     #[test]
