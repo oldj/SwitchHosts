@@ -202,4 +202,104 @@ describe('hostsFn test', () => {
     expectItemOn(list, '4.4.2', false)
     expectItemOn(list, '4.4.3', false)
   })
+
+  it('inherits global single-choice mode when folder_mode is 0 or omitted with switch-all enabled', () => {
+    // Turning on a folder whose mode inherits global single-choice must not enable all children.
+    let list: IHostsListObject[] = [
+      {
+        id: 'f',
+        type: 'folder',
+        folder_mode: 0,
+        on: false,
+        children: [
+          { id: 'c1', on: false },
+          { id: 'c2', on: false },
+        ],
+      },
+    ]
+    list = setOnStateOfItem(list, 'f', true, 1, true)
+    expectItemOn(list, 'f', true)
+    expectItemOn(list, 'c1', false)
+    expectItemOn(list, 'c2', false)
+
+    // Turning on a sibling inside an inheriting single-choice folder must not flip the parent on.
+    list = [
+      {
+        id: 'f',
+        type: 'folder',
+        on: false,
+        children: [
+          { id: 'c1', on: true },
+          { id: 'c2', on: false },
+        ],
+      },
+    ]
+    list = setOnStateOfItem(list, 'c2', true, 1, true)
+    expectItemOn(list, 'f', false)
+    expectItemOn(list, 'c1', false)
+    expectItemOn(list, 'c2', true)
+
+    // Turning off the active child inside an inheriting single-choice folder must not flip the parent off.
+    list = [
+      {
+        id: 'f',
+        type: 'folder',
+        folder_mode: 0,
+        on: true,
+        children: [
+          { id: 'c1', on: true },
+          { id: 'c2', on: false },
+        ],
+      },
+    ]
+    list = setOnStateOfItem(list, 'c1', false, 1, true)
+    expectItemOn(list, 'f', true)
+    expectItemOn(list, 'c1', false)
+    expectItemOn(list, 'c2', false)
+
+    // Explicit multi-choice folder (folder_mode: 2) still cascades even when global mode is single-choice.
+    list = [
+      {
+        id: 'f',
+        type: 'folder',
+        folder_mode: 2,
+        on: false,
+        children: [
+          { id: 'c1', on: false },
+          { id: 'c2', on: false },
+        ],
+      },
+    ]
+    list = setOnStateOfItem(list, 'f', true, 1, true)
+    expectItemOn(list, 'f', true)
+    expectItemOn(list, 'c1', true)
+    expectItemOn(list, 'c2', true)
+
+    // Switching a nested inheriting single-choice folder off/on via an ancestor must not cascade into it.
+    list = [
+      {
+        id: 'outer',
+        type: 'folder',
+        folder_mode: 2,
+        on: false,
+        children: [
+          {
+            id: 'inner',
+            type: 'folder',
+            folder_mode: 0,
+            on: false,
+            children: [
+              { id: 'c1', on: false },
+              { id: 'c2', on: false },
+            ],
+          },
+        ],
+      },
+    ]
+    list = setOnStateOfItem(list, 'outer', true, 1, true)
+    expectItemOn(list, 'outer', true)
+    expectItemOn(list, 'inner', true)
+    expectItemOn(list, 'c1', false)
+    expectItemOn(list, 'c2', false)
+  })
 })

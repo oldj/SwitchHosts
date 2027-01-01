@@ -84,8 +84,8 @@ export const setOnStateOfItem = (
 
   const itemIsInTopLevel = isInTopLevel(list, id)
   if (multiChoseFolderSwitchAll) {
-    item = switchFolderChild(item, on)
-    if (!itemIsInTopLevel) switchItemParentIsON(newList, item, on)
+    item = switchFolderChild(item, on, defaultChoiceMode)
+    if (!itemIsInTopLevel) switchItemParentIsON(newList, item, on, defaultChoiceMode)
   }
 
   if (!on) {
@@ -98,7 +98,7 @@ export const setOnStateOfItem = (
         if (item.id !== id) {
           item.on = false
           if (multiChoseFolderSwitchAll) {
-            switchFolderChild(item, false)
+            switchFolderChild(item, false, defaultChoiceMode)
           }
         }
       })
@@ -113,7 +113,7 @@ export const setOnStateOfItem = (
           if (item.id !== id) {
             item.on = false
             if (multiChoseFolderSwitchAll) {
-              switchFolderChild(item, false)
+              switchFolderChild(item, false, defaultChoiceMode)
             }
           }
         })
@@ -128,11 +128,12 @@ export const switchItemParentIsON = (
   list: IHostsListObject[],
   item: IHostsListObject,
   on: boolean,
+  defaultChoiceMode: FolderModeType = 0,
 ) => {
   const parent = getParentOfItem(list, item.id)
 
   if (parent) {
-    if (parent.folder_mode === 1) {
+    if ((parent.folder_mode || defaultChoiceMode) === 1) {
       return
     }
     if (!on) {
@@ -149,16 +150,20 @@ export const switchItemParentIsON = (
 
     const itemIsInTopLevel = isInTopLevel(list, parent.id)
     if (!itemIsInTopLevel) {
-      switchItemParentIsON(list, parent, on)
+      switchItemParentIsON(list, parent, on, defaultChoiceMode)
     }
   }
 }
 
-export const switchFolderChild = (item: IHostsListObject, on: boolean): IHostsListObject => {
+export const switchFolderChild = (
+  item: IHostsListObject,
+  on: boolean,
+  defaultChoiceMode: FolderModeType = 0,
+): IHostsListObject => {
   if (item.type != 'folder') {
     return item
   }
-  const folderMode = item.folder_mode
+  const folderMode = item.folder_mode || defaultChoiceMode
   if (folderMode === 1) {
     return item
   }
@@ -167,7 +172,7 @@ export const switchFolderChild = (item: IHostsListObject, on: boolean): IHostsLi
     item.children.forEach((item) => {
       item.on = on
       if (item.type == 'folder') {
-        switchFolderChild(item, on)
+        switchFolderChild(item, on, defaultChoiceMode)
       }
     })
   }
